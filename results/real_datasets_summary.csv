@@ -1,0 +1,55 @@
+dataset,n,p,q,n_na,method,status,seconds,angle_vs_R_cellPCA,angle_vs_R_MacroPCA,n_flagged,frac_flagged,jacc_vs_R_MacroPCA,f1_vs_R_MacroPCA,jacc_vs_R_cellPCA,f1_vs_R_cellPCA
+topgear_scaled_na,296,11,2,95,R cellWise::MacroPCA (reference),ok,0.127,,0.0,123.0,0.0389,1.0,1.0,,
+topgear_scaled_na,296,11,2,95,"R cellPCA, authors' code (reference)",error: checkDataSet has found an issue with this dataset. Please run remX = cellWise::checkDataSet(X)$remX and check why some cases or variables were removed. You could rerun cellPCA on remX instead of X.,0.118,,,,,,,,
+topgear_scaled_na,296,11,2,95,PCA (scikit-learn),"error: ValueError: Input X contains NaN. PCA does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing valu",0.0,,,,,,,,
+topgear_scaled_na,296,11,2,95,PCP (dfm/pcp),ok,0.031,,80.07,,,,,,
+topgear_scaled_na,296,11,2,95,ROBPCA (RobPy),"error: ValueError: Input X contains NaN. PCA does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing valu",0.0,,,,,,,,
+topgear_scaled_na,296,11,2,95,Spherical PCA (RobPy),timeout (>60s),60.02,,,,,,,,
+topgear_scaled_na,296,11,2,95,DDC->ROBPCA (RobPy default),ok,0.249,,6.87,108.0,0.0342,0.409,0.58,,
+topgear_scaled_na,296,11,2,95,DDC(OneStepWrapping)->ROBPCA (RobPy),ok,0.245,,6.85,97.0,0.0307,0.438,0.609,,
+topgear_scaled_na,296,11,2,95,CellPCA (robustcov 0.2.1),ok,0.051,,7.35,124.0,0.0392,0.488,0.656,,
+topgear_cc_scaled,245,11,2,0,R cellWise::MacroPCA (reference),ok,0.146,4.67,0.0,98.0,0.0364,1.0,1.0,0.437,0.608
+topgear_cc_scaled,245,11,2,0,"R cellPCA, authors' code (reference)",ok,1.137,0.0,4.67,106.0,0.0393,0.437,0.608,1.0,1.0
+topgear_cc_scaled,245,11,2,0,PCA (scikit-learn),ok,0.001,81.02,81.02,,,,,,
+topgear_cc_scaled,245,11,2,0,PCP (dfm/pcp),ok,0.03,18.95,19.18,,,,,,
+topgear_cc_scaled,245,11,2,0,ROBPCA (RobPy),ok,0.087,4.1,5.95,,,,,,
+topgear_cc_scaled,245,11,2,0,Spherical PCA (RobPy),ok,0.001,9.65,6.7,,,,,,
+topgear_cc_scaled,245,11,2,0,DDC->ROBPCA (RobPy default),ok,0.23,4.16,4.88,69.0,0.0256,0.369,0.539,0.389,0.56
+topgear_cc_scaled,245,11,2,0,DDC(OneStepWrapping)->ROBPCA (RobPy),ok,0.252,4.64,5.36,70.0,0.026,0.366,0.536,0.386,0.557
+topgear_cc_scaled,245,11,2,0,CellPCA (robustcov 0.2.1),ok,0.085,3.05,5.2,113.0,0.0419,0.465,0.635,0.698,0.822
+glass_raw,180,750,4,0,R cellWise::MacroPCA (reference),ok,0.978,,0.0,7216.0,0.0535,1.0,1.0,,
+glass_raw,180,750,4,0,"R cellPCA, authors' code (reference)",error: checkDataSet has found an issue with this dataset. Please run remX = cellWise::checkDataSet(X)$remX and check why some cases or variables were removed. You could rerun cellPCA on remX instead of X.,0.194,,,,,,,,
+glass_raw,180,750,4,0,PCA (scikit-learn),ok,0.005,,17.66,,,,,,
+glass_raw,180,750,4,0,PCP (dfm/pcp),ok,7.651,,22.07,,,,,,
+glass_raw,180,750,4,0,ROBPCA (RobPy),ok,0.112,,16.85,,,,,,
+glass_raw,180,750,4,0,Spherical PCA (RobPy),ok,0.116,,12.12,,,,,,
+glass_raw,180,750,4,0,DDC->ROBPCA (RobPy default),error: ValueError: Columns with less than 3 unique values are not supported.,0.02,,,,,,,,
+glass_raw,180,750,4,0,DDC(OneStepWrapping)->ROBPCA (RobPy),error: ValueError: Columns with less than 3 unique values are not supported.,0.02,,,,,,,,
+glass_raw,180,750,4,0,CellPCA (robustcov 0.2.1),ok,0.547,,15.57,2860.0,0.0212,0.195,0.326,,
+glass_clean,180,737,4,0,R cellWise::MacroPCA (reference),ok,0.949,14.28,0.0,7216.0,0.0544,1.0,1.0,0.29,0.45
+glass_clean,180,737,4,0,"R cellPCA, authors' code (reference)",ok,18.396,0.0,14.28,2881.0,0.0217,0.29,0.45,1.0,1.0
+glass_clean,180,737,4,0,PCA (scikit-learn),ok,0.004,6.78,17.66,,,,,,
+glass_clean,180,737,4,0,PCP (dfm/pcp),ok,7.628,15.84,21.91,,,,,,
+glass_clean,180,737,4,0,ROBPCA (RobPy),ok,0.103,5.6,16.85,,,,,,
+glass_clean,180,737,4,0,Spherical PCA (RobPy),ok,0.106,11.5,12.12,,,,,,
+glass_clean,180,737,4,0,DDC->ROBPCA (RobPy default),timeout (>60s),60.01,,,,,,,,
+glass_clean,180,737,4,0,DDC(OneStepWrapping)->ROBPCA (RobPy),timeout (>60s),60.02,,,,,,,,
+glass_clean,180,737,4,0,CellPCA (robustcov 0.2.1),ok,0.536,5.24,15.57,2832.0,0.0213,0.195,0.327,0.509,0.675
+golub_top500,72,500,2,0,R cellWise::MacroPCA (reference),ok,0.294,27.37,0.0,2031.0,0.0564,1.0,1.0,0.772,0.871
+golub_top500,72,500,2,0,"R cellPCA, authors' code (reference)",ok,9.975,0.0,27.37,1903.0,0.0529,0.772,0.871,1.0,1.0
+golub_top500,72,500,2,0,PCA (scikit-learn),ok,0.005,77.89,82.55,,,,,,
+golub_top500,72,500,2,0,PCP (dfm/pcp),ok,1.051,72.74,80.57,,,,,,
+golub_top500,72,500,2,0,ROBPCA (RobPy),ok,0.073,27.01,23.54,,,,,,
+golub_top500,72,500,2,0,Spherical PCA (RobPy),ok,0.038,81.0,71.4,,,,,,
+golub_top500,72,500,2,0,DDC->ROBPCA (RobPy default),timeout (>60s),60.01,,,,,,,,
+golub_top500,72,500,2,0,DDC(OneStepWrapping)->ROBPCA (RobPy),timeout (>60s),60.01,,,,,,,,
+golub_top500,72,500,2,0,CellPCA (robustcov 0.2.1),ok,0.12,10.99,30.04,1969.0,0.0547,0.709,0.83,0.826,0.904
+golub_full,72,7129,2,0,R cellWise::MacroPCA (reference),ok,9.177,25.93,0.0,24190.0,0.0471,1.0,1.0,0.823,0.903
+golub_full,72,7129,2,0,"R cellPCA, authors' code (reference)",ok,157.894,0.0,25.93,23371.0,0.0455,0.823,0.903,1.0,1.0
+golub_full,72,7129,2,0,PCA (scikit-learn),ok,0.011,76.45,89.27,,,,,,
+golub_full,72,7129,2,0,PCP (dfm/pcp),ok,13.266,79.24,89.08,,,,,,
+golub_full,72,7129,2,0,ROBPCA (RobPy),ok,0.099,80.47,66.54,,,,,,
+golub_full,72,7129,2,0,Spherical PCA (RobPy),ok,22.199,88.51,76.63,,,,,,
+golub_full,72,7129,2,0,DDC->ROBPCA (RobPy default),timeout (>60s),60.02,,,,,,,,
+golub_full,72,7129,2,0,DDC(OneStepWrapping)->ROBPCA (RobPy),timeout (>60s),60.02,,,,,,,,
+golub_full,72,7129,2,0,CellPCA (robustcov 0.2.1),ok,3.019,10.75,28.33,23799.0,0.0464,0.748,0.856,0.816,0.899

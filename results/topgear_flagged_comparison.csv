@@ -1,0 +1,200 @@
+car,feature,value_scaled,n_methods,R cellWise::MacroPCA (reference),DDC->ROBPCA (RobPy default),DDC(OneStepWrapping)->ROBPCA (RobPy),CellPCA (robustcov 0.2.1)
+Aston Martin Cygnet,Length,-3.279,4,1,1,1,1
+Aston Martin Cygnet,Price,0.25,4,1,1,1,1
+Aston Martin V12 Zagato,Price,4.48,4,1,1,1,1
+Aston Martin Vanquish,Price,3.261,4,1,1,1,1
+BMW i3,MPG,24.877,4,1,1,1,1
+Bugatti Veyron,Length,0.009,4,1,1,1,1
+Bugatti Veyron,Price,6.236,4,1,1,1,1
+Caterham CSR,Length,-2.752,4,1,1,1,1
+Caterham CSR,Weight,-2.48,4,1,1,1,1
+Chevrolet Volt,MPG,11.118,4,1,1,1,1
+Citroen DS5,MPG,2.043,4,1,1,1,1
+Corvette C6,Displacement,2.954,4,1,1,1,1
+Ferrari 458,Price,3.337,4,1,1,1,1
+Ferrari F12,Price,3.644,4,1,1,1,1
+Ferrari FF,Price,3.557,4,1,1,1,1
+Lamborghini Aventador,Price,3.819,4,1,1,1,1
+Land Rover Defender,TopSpeed,-2.019,4,1,1,1,1
+Land Rover Freelander 2,Width,2.069,4,1,1,1,1
+Land Rover Range Rover Evoque,Width,1.634,4,1,1,1,1
+Land Rover Range Rover Sport,Width,2.808,4,1,1,1,1
+Lotus Elise,Acceleration,-2.535,4,1,1,1,1
+McLaren MP4-12C,Price,3.134,4,1,1,1,1
+McLaren MP4-12C,Weight,-0.483,4,1,1,1,1
+Mercedes-Benz C63 AMG,Displacement,2.973,4,1,1,1,1
+Mercedes-Benz C63 AMG,Width,-0.487,4,1,1,1,1
+Mercedes-Benz G,Weight,2.572,4,1,1,1,1
+Mitsubishi i-MiEV,Price,0.142,4,1,1,1,1
+Mitsubishi i-MiEV,Width,-3.695,4,1,1,1,1
+Morgan 3 Wheeler,Acceleration,-1.254,4,1,1,1,1
+Morgan 3 Wheeler,Weight,-2.703,4,1,1,1,1
+Nissan Leaf,TopSpeed,-2.019,4,1,1,1,1
+Noble M600,Weight,-0.845,4,1,1,1,1
+Pagani Huayra,Price,6.002,4,1,1,1,1
+Pagani Huayra,Weight,-0.446,4,1,1,1,1
+Peugeot 107,Weight,-3.438,4,1,1,1,1
+Peugeot 3008,MPG,2.043,4,1,1,1,1
+Renault Clio,MPG,2.511,4,1,1,1,1
+Renault Twizy,Acceleration,-2.535,4,1,1,1,1
+Renault Twizy,BHP,-3.931,4,1,1,1,1
+Renault Twizy,Length,-5.04,4,1,1,1,1
+Renault Twizy,TopSpeed,-5.404,4,1,1,1,1
+Renault Twizy,Width,-6.284,4,1,1,1,1
+Renault Zoe,TopSpeed,-2.416,4,1,1,1,1
+Rolls-Royce Ghost,Price,3.578,4,1,1,1,1
+Rolls-Royce Phantom,Price,4.288,4,1,1,1,1
+Rolls-Royce Phantom Coupe,Price,4.193,4,1,1,1,1
+Smart fortwo,Length,-4.177,4,1,1,1,1
+Ssangyong Rodius,Acceleration,-2.535,4,1,1,1,1
+Toyota iQ,Length,-3.5,4,1,1,1,1
+Vauxhall Ampera,MPG,11.118,4,1,1,1,1
+Vauxhall Meriva,Acceleration,2.276,4,1,1,1,1
+BMW i3,BHP,-0.01,3,1,1,1,0
+BMW i3,Displacement,-2.934,3,0,1,1,1
+BMW i3,Price,0.396,3,1,1,1,0
+Bentley Mulsanne,Price,3.556,3,1,1,1,0
+Caterham CSR,Acceleration,-1.653,3,0,1,1,1
+Chevrolet Camaro,Displacement,2.954,3,1,1,1,0
+Chevrolet Volt,BHP,-1.17,3,0,1,1,1
+Ford Mondeo,Acceleration,-2.535,3,0,1,1,1
+Ford Mondeo,Price,-0.334,3,0,1,1,1
+Hyundai i800,Acceleration,1.593,3,0,1,1,1
+Land Rover Defender,Acceleration,1.65,3,0,1,1,1
+Land Rover Discovery 4,Weight,2.79,3,1,1,1,0
+Lotus Elise,Width,0.383,3,1,0,1,1
+Mercedes-Benz G,Height,3.404,3,0,1,1,1
+Mercedes-Benz G,Price,1.885,3,1,1,1,0
+Mercedes-Benz G,TopSpeed,-0.969,3,0,1,1,1
+Mercedes-Benz G,Width,-0.596,3,1,1,1,0
+Mercedes-Benz SLS,Price,3.142,3,1,1,1,0
+Morgan Aero,Price,2.194,3,1,1,1,0
+Morgan Aero,Weight,-0.905,3,1,1,1,0
+Morgan Roadster,Weight,-1.496,3,1,1,1,0
+Noble M600,Price,3.346,3,1,1,1,0
+Renault Twizy,Price,-2.232,3,1,1,1,0
+Smart fortwo,TopSpeed,-2.843,3,1,0,1,1
+Vauxhall Ampera,TopSpeed,-1.412,3,0,1,1,1
+Vauxhall VXR8,Displacement,2.954,3,1,1,0,1
+BMW M6,TopSpeed,1.112,2,1,0,0,1
+BMW X5,Height,1.971,2,0,1,0,1
+BMW i3,TopSpeed,-1.83,2,1,0,0,1
+Bentley Continental GTC,Weight,2.493,2,1,0,0,1
+Bentley Mulsanne,Width,1.21,2,1,0,0,1
+Bugatti Veyron,BHP,2.986,2,0,1,1,0
+Bugatti Veyron,TopSpeed,3.911,2,0,1,1,0
+Caterham Super 7,Acceleration,-0.856,2,0,1,1,0
+Caterham Super 7,TopSpeed,-0.759,2,1,0,0,1
+Caterham Super 7,Width,-2.608,2,0,1,1,0
+Chevrolet Camaro,Price,0.674,2,1,0,0,1
+Chrysler Grand Voyager,Acceleration,1.109,2,0,1,1,0
+Citroen C5,Height,-0.389,2,1,0,0,1
+Fiat 500 Abarth,Height,-0.093,2,1,0,0,1
+Hyundai i800,Weight,1.968,2,0,1,1,0
+Jeep Wrangler,Acceleration,1.137,2,0,1,1,0
+Jeep Wrangler,Length,-0.559,2,1,0,0,1
+Lamborghini Aventador,Weight,0.144,2,1,0,1,0
+Lamborghini Aventador,Width,2.341,2,1,0,0,1
+Land Rover Defender,MPG,-1.178,2,1,0,0,1
+Land Rover Defender,Weight,1.575,2,0,1,1,0
+Land Rover Defender,Width,-0.27,2,1,0,0,1
+Land Rover Range Rover,Height,2.524,2,0,1,1,0
+Land Rover Range Rover,Width,2.808,2,0,1,1,0
+Mazda Mazda3,MPG,1.574,2,1,0,0,1
+Mercedes-Benz CL-Class,TopSpeed,1.112,2,1,0,0,1
+Mercedes-Benz GL-Class,Height,2.638,2,0,1,1,0
+Mercedes-Benz SL 63,TopSpeed,1.112,2,1,0,0,1
+Mercedes-Benz SL-Class,TopSpeed,1.112,2,1,0,0,1
+Mitsubishi Shogun,Length,-0.174,2,1,0,0,1
+Morgan Aero,Displacement,2.301,2,1,0,0,1
+Morgan Roadster,TopSpeed,0.526,2,1,0,0,1
+Noble M600,BHP,2.274,2,0,1,1,0
+Noble M600,TopSpeed,3.258,2,0,1,1,0
+Pagani Huayra,Width,2.406,2,1,0,0,1
+Proton GEN-2,Price,-1.596,2,1,0,0,1
+Proton Satria-Neo,Price,-1.899,2,1,0,0,1
+Renault Megane,MPG,2.043,2,1,0,0,1
+Renault Twizy,Weight,-2.808,2,1,1,0,0
+Rolls-Royce Phantom,TopSpeed,0.923,2,1,0,0,1
+Rolls-Royce Phantom,Weight,3.11,2,0,0,1,1
+Smart fortwo,Width,-2.782,2,0,1,0,1
+Ssangyong Rodius,Price,-0.653,2,1,1,0,0
+Suzuki Jimny,MPG,-0.358,2,1,0,0,1
+Toyota Land Cruiser V8,Height,2.752,2,0,1,1,0
+Toyota Land Cruiser V8,Weight,2.716,2,0,1,1,0
+Vauxhall Ampera,BHP,-0.223,2,1,0,0,1
+Volkswagen Phaeton,Weight,2.086,2,1,0,0,1
+BMW i3,Acceleration,-0.286,1,1,0,0,0
+BMW i3,Height,0.575,1,1,0,0,0
+BMW i3,Torque,-0.309,1,1,0,0,0
+BMW i3,Weight,-0.538,1,1,0,0,0
+BMW i3,Width,-0.433,1,1,0,0,0
+Bentley Continental,Weight,2.1,1,0,0,0,1
+Bentley Flying Spur,Weight,2.506,1,0,0,0,1
+Bugatti Veyron,Acceleration,-1.824,1,1,0,0,0
+Caterham CSR,BHP,0.714,1,0,1,0,0
+Caterham CSR,Price,0.869,1,1,0,0,0
+Caterham Super 7,Height,-2.938,1,0,0,1,0
+Chevrolet Camaro,TopSpeed,1.112,1,0,0,0,1
+Chevrolet Volt,Acceleration,0.027,1,1,0,0,0
+Chevrolet Volt,Displacement,-0.921,1,0,0,0,1
+Chevrolet Volt,Height,-0.48,1,1,0,0,0
+Chevrolet Volt,Price,0.464,1,1,0,0,0
+Chevrolet Volt,TopSpeed,-1.47,1,0,0,0,1
+Chevrolet Volt,Torque,0.337,1,1,0,0,0
+Chevrolet Volt,Weight,0.556,1,1,0,0,0
+Citroen C5,Weight,0.013,1,0,0,0,1
+Dacia Duster,Weight,-0.827,1,0,0,0,1
+Ferrari 458,Weight,-0.236,1,1,0,0,0
+Ferrari California,Price,2.892,1,1,0,0,0
+Ferrari FF,Weight,0.709,1,1,0,0,0
+Fiat 500 Abarth,Weight,-1.168,1,0,0,0,1
+Fiat 500 Abarth,Width,-2.01,1,0,1,0,0
+Fiat 500L,Displacement,-2.146,1,0,0,0,1
+Fiat Doblo,Weight,-0.289,1,0,0,0,1
+Infiniti EX,Width,-0.161,1,0,0,0,1
+Jaguar XK,TopSpeed,1.112,1,0,0,0,1
+Jaguar XK,Weight,0.612,1,1,0,0,0
+Kia Optima,Length,0.919,1,0,0,0,1
+Lamborghini Gallardo,Price,3.085,1,1,0,0,0
+Lamborghini Gallardo,Torque,0.966,1,0,1,0,0
+Land Rover Discovery 4,Height,2.919,1,0,1,0,0
+Land Rover Discovery 4,Length,0.881,1,0,0,0,1
+Land Rover Discovery 4,TopSpeed,-0.759,1,0,1,0,0
+Land Rover Range Rover,Length,1.285,1,0,0,0,1
+Lexus GS,TopSpeed,-0.41,1,0,0,0,1
+Lexus RX,BHP,0.929,1,0,0,0,1
+Lotus Elise,Height,-2.922,1,0,0,1,0
+Lotus Elise,Price,0.508,1,0,0,1,0
+Lotus Elise,Weight,-1.69,1,0,1,0,0
+Maserati Quattroporte,Displacement,1.071,1,0,0,0,1
+McLaren MP4-12C,BHP,2.208,1,0,0,1,0
+Mercedes-Benz E63 AMG,BHP,2.011,1,0,0,0,1
+Mercedes-Benz G,Acceleration,0.055,1,0,0,0,1
+Mercedes-Benz G,BHP,0.358,1,0,0,0,1
+Mercedes-Benz SLS,Weight,0.262,1,1,0,0,0
+Morgan 3 Wheeler,Torque,-1.317,1,0,1,0,0
+Morgan Aero,Width,-0.694,1,0,1,0,0
+Morgan Roadster,Displacement,1.621,1,1,0,0,0
+Nissan 370Z,Price,0.303,1,0,0,0,1
+Pagani Huayra,Acceleration,-1.596,1,1,0,0,0
+Pagani Huayra,BHP,2.472,1,0,1,0,0
+Pagani Huayra,TopSpeed,3.385,1,0,1,0,0
+Peugeot 207 CC,Weight,-0.27,1,0,0,0,1
+Peugeot 3008,BHP,0.267,1,1,0,0,0
+Peugeot 308,MPG,1.808,1,0,0,0,1
+Renault Twizy,Torque,-2.752,1,0,1,0,0
+Rolls-Royce Ghost,TopSpeed,1.112,1,0,0,0,1
+SEAT Toledo,Length,0.057,1,0,0,0,1
+Ssangyong Rodius,BHP,-0.167,1,0,1,0,0
+Ssangyong Rodius,Height,2.6,1,0,1,0,0
+Ssangyong Rodius,TopSpeed,-1.131,1,0,1,0,0
+Toyota Land Cruiser V8,Length,1.169,1,0,0,0,1
+Vauxhall Ampera,Acceleration,-0.059,1,1,0,0,0
+Vauxhall Ampera,Displacement,-0.918,1,0,0,0,1
+Vauxhall Ampera,Height,-0.48,1,1,0,0,0
+Vauxhall Ampera,Price,0.555,1,1,0,0,0
+Vauxhall Ampera,Torque,0.343,1,1,0,0,0
+Vauxhall Ampera,Weight,0.556,1,1,0,0,0
+Vauxhall Zafira Tourer,Displacement,-0.986,1,0,0,0,1
+Volkswagen Golf,MPG,1.691,1,0,0,0,1

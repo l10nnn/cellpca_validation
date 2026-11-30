@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellpca-adapters"
+version = "0.1.0"
+description = "Unified adapters and validation harness for cellwise-robust PCA tools in Python against R references (HDDA Industrial Track, Team 4)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+  { name = "HDDA Team 4" },
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.0",
+  "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+robpy = ["robpy>=0.0.6"]
+robustcov = ["robustcov>=0.2.1"]
+pcp = ["fbpca>=1.0"]
+all = [
+  "robpy>=0.0.6",
+  "robustcov>=0.2.1",
+  "fbpca>=1.0",
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "build>=1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["cellpca_adapters"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

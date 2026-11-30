@@ -1,0 +1,26 @@
+# Python environment and caches (recreate with: pip install -r requirements.txt)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# dfm/pcp pcp.py: licence not verified; downloaded on first use with sha256 check (adapters/pcp_dfm.py)
+vendor/pcp_dfm.py
+
+# Authors' cellPCA R code: no licence statement, do not redistribute (see VERSIONS.md)
+vendor/r_cellpca_download/
+
+# Office lock files
+~$*
+
+# Temporary R-bridge / Python loadings caches (reproduced by r_bridge scripts)
+results/.r_*_cache/
+results/.py_*_cache/
+data/
+
+# Package build & test artifacts
+pkg/dist/
+pkg/build/
+pkg/src/*.egg-info/
+.coverage
+.pytest_cache/
