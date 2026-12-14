@@ -7,3 +7,4 @@ robpy==0.0.6
 fbpca==1.0
 python-pptx==1.0.2
 pymupdf==2.1
+robustcov==0.2.1

@@ -1,9 +1,19 @@
 method_label,method_key,regime_id,regime_label,tier,angle_deg,seconds,cell_label
-R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g0,"Synth Clean p=20, γ=0",REF,3.56,,"REF
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g0,"Synthetic p=20, γ=0",REF,3.56,,"REF
 3.6° vs U"
-R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g6,"Synth Cell p=20, γ=6",REF,4.05,,"REF
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g2,"Synthetic p=20, γ=2",REF,9.33,,"REF
+9.3° vs U"
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g4,"Synthetic p=20, γ=4",REF,16.54,,"REF
+16.5° vs U"
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p20_g6,"Synthetic p=20, γ=6",REF,4.05,,"REF
 4.1° vs U"
-R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p200_g6,"Synth Cell p=200, γ=6",REF,3.79,,"REF
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p200_g0,"Synthetic p=200, γ=0",REF,3.3,,"REF
+3.3° vs U"
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p200_g2,"Synthetic p=200, γ=2",REF,6.19,,"REF
+6.2° vs U"
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p200_g4,"Synthetic p=200, γ=4",REF,7.02,,"REF
+7.0° vs U"
+R cellPCA (ref.),"R cellPCA, authors' code (reference)",synth_p200_g6,"Synthetic p=200, γ=6",REF,3.79,,"REF
 3.8° vs U"
 R cellPCA (ref.),"R cellPCA, authors' code (reference)",topgear_cc_scaled,TopGear 245×11 (0 NA),REF,0.0,1.137,"REF
 1.14s"
@@ -17,11 +27,21 @@ R cellPCA (ref.),"R cellPCA, authors' code (reference)",golub_top500,Golub-500 7
 9.97s"
 R cellPCA (ref.),"R cellPCA, authors' code (reference)",golub_full,Golub-Full 72×7129 (q=2),REF,0.0,157.894,"REF
 157.89s"
-R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g0,"Synth Clean p=20, γ=0",REF,1.8,,"REF
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g0,"Synthetic p=20, γ=0",REF,1.8,,"REF
 1.8° (4.0° U)"
-R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g6,"Synth Cell p=20, γ=6",REF,3.77,,"REF
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g2,"Synthetic p=20, γ=2",REF,7.34,,"REF
+7.3° (10.5° U)"
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g4,"Synthetic p=20, γ=4",REF,16.34,,"REF
+16.3° (21.4° U)"
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p20_g6,"Synthetic p=20, γ=6",REF,3.77,,"REF
 3.8° (5.7° U)"
-R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p200_g6,"Synth Cell p=200, γ=6",REF,3.97,,"REF
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p200_g0,"Synthetic p=200, γ=0",REF,1.76,,"REF
+1.8° (3.6° U)"
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p200_g2,"Synthetic p=200, γ=2",REF,5.06,,"REF
+5.1° (8.7° U)"
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p200_g4,"Synthetic p=200, γ=4",REF,11.71,,"REF
+11.7° (12.4° U)"
+R MacroPCA (ref.),R cellWise::MacroPCA (reference),synth_p200_g6,"Synthetic p=200, γ=6",REF,3.97,,"REF
 4.0° (5.5° U)"
 R MacroPCA (ref.),R cellWise::MacroPCA (reference),topgear_cc_scaled,TopGear 245×11 (0 NA),REF,4.67,0.146,"REF
 4.7° (0.15s)"
@@ -35,11 +55,21 @@ R MacroPCA (ref.),R cellWise::MacroPCA (reference),golub_top500,Golub-500 72×50
 27.4° (0.29s)"
 R MacroPCA (ref.),R cellWise::MacroPCA (reference),golub_full,Golub-Full 72×7129 (q=2),REF,25.93,9.177,"REF
 25.9° (9.18s)"
-CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,0.68,0.066,"PASS
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g0,"Synthetic p=20, γ=0",PASS,0.68,0.066,"PASS
 0.7° (3.7° U)"
-CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g6,"Synth Cell p=20, γ=6",FAIL,45.01,0.046,"FAIL
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g2,"Synthetic p=20, γ=2",PASS,3.94,0.076,"PASS
+3.9° (10.8° U)"
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g4,"Synthetic p=20, γ=4",FAIL,29.7,0.067,"FAIL
+29.7° (31.4° U)"
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p20_g6,"Synthetic p=20, γ=6",FAIL,45.01,0.046,"FAIL
 45.0° (45.9° U)"
-CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p200_g6,"Synth Cell p=200, γ=6",PASS,3.45,0.078,"PASS
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p200_g0,"Synthetic p=200, γ=0",PASS,0.13,0.042,"PASS
+0.1° (3.3° U)"
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p200_g2,"Synthetic p=200, γ=2",PASS,3.5,0.073,"PASS
+3.5° (5.4° U)"
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p200_g4,"Synthetic p=200, γ=4",PASS,5.27,0.08,"PASS
+5.3° (4.8° U)"
+CellPCA (robustcov 0.2.1),CellPCA (robustcov),synth_p200_g6,"Synthetic p=200, γ=6",PASS,3.45,0.078,"PASS
 3.5° (5.0° U)"
 CellPCA (robustcov 0.2.1),CellPCA (robustcov),topgear_cc_scaled,TopGear 245×11 (0 NA),PASS,3.05,0.085,"PASS
 3.0° (0.09s)"
@@ -53,12 +83,14 @@ CellPCA (robustcov 0.2.1),CellPCA (robustcov),golub_top500,Golub-500 72×500 (q=
 11.0° (0.12s)"
 CellPCA (robustcov 0.2.1),CellPCA (robustcov),golub_full,Golub-Full 72×7129 (q=2),WARN,10.75,3.019,"WARN
 10.8° (3.02s)"
-DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,4.36,0.342,"PASS
-4.4° U (1.5° R)"
-DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g6,"Synth Cell p=20, γ=6",PASS,4.51,0.34,"PASS
-4.5° U (2.4° R)"
-DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p200_g6,"Synth Cell p=200, γ=6",NA,,,"N/A
-(p=20 diag)"
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g0,"Synthetic p=20, γ=0",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g2,"Synthetic p=20, γ=2",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g4,"Synthetic p=20, γ=4",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p20_g6,"Synthetic p=20, γ=6",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p200_g0,"Synthetic p=200, γ=0",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p200_g2,"Synthetic p=200, γ=2",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p200_g4,"Synthetic p=200, γ=4",NA,,,N/A
+DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),synth_p200_g6,"Synthetic p=200, γ=6",NA,,,N/A
 DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),topgear_cc_scaled,TopGear 245×11 (0 NA),PASS,4.64,0.252,"PASS
 4.6° (0.25s)"
 DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),topgear_scaled_na,TopGear NA 296×11 (95 NA),PASS,6.85,0.245,"PASS
@@ -71,11 +103,21 @@ DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),golub_top500,Golu
 >60s"
 DDC(wrap)->ROBPCA (RobPy),DDC(OneStepWrapping)->ROBPCA (RobPy),golub_full,Golub-Full 72×7129 (q=2),TIMEOUT,,60.02,"TIMEOUT
 >60s"
-DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,1.29,0.756,"PASS
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g0,"Synthetic p=20, γ=0",PASS,1.29,0.756,"PASS
 1.3° (3.9° U)"
-DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g6,"Synth Cell p=20, γ=6",FAIL,41.91,0.727,"FAIL
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g2,"Synthetic p=20, γ=2",PASS,7.87,0.587,"PASS
+7.9° (10.7° U)"
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g4,"Synthetic p=20, γ=4",FAIL,31.82,0.569,"FAIL
+31.8° (34.1° U)"
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p20_g6,"Synthetic p=20, γ=6",FAIL,41.91,0.727,"FAIL
 41.9° (41.2° U)"
-DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p200_g6,"Synth Cell p=200, γ=6",WARN,13.55,40.551,"WARN
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p200_g0,"Synthetic p=200, γ=0",PASS,1.52,61.007,"PASS
+1.5° (3.5° U)"
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p200_g2,"Synthetic p=200, γ=2",PASS,5.55,45.186,"PASS
+5.5° (8.6° U)"
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p200_g4,"Synthetic p=200, γ=4",WARN,15.93,37.425,"WARN
+15.9° (17.2° U)"
+DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),synth_p200_g6,"Synthetic p=200, γ=6",WARN,13.55,40.551,"WARN
 13.6° (14.2° U)"
 DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),topgear_cc_scaled,TopGear 245×11 (0 NA),PASS,4.16,0.23,"PASS
 4.2° (0.23s)"
@@ -89,11 +131,21 @@ DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),golub_top500,Golub-500 72×500 (q=2
 >60s"
 DDC(def)->ROBPCA (RobPy),DDC->ROBPCA (RobPy),golub_full,Golub-Full 72×7129 (q=2),TIMEOUT,,60.02,"TIMEOUT
 >60s"
-PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,3.14,0.029,"PASS
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g0,"Synthetic p=20, γ=0",PASS,3.14,0.029,"PASS
 3.1° (4.8° U)"
-PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g6,"Synth Cell p=20, γ=6",PASS,9.85,0.046,"PASS
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g2,"Synthetic p=20, γ=2",WARN,10.12,0.026,"WARN
+10.1° (9.7° U)"
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g4,"Synthetic p=20, γ=4",WARN,17.9,0.034,"WARN
+17.9° (10.1° U)"
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p20_g6,"Synthetic p=20, γ=6",PASS,9.85,0.046,"PASS
 9.8° (10.1° U)"
-PCP (dfm/pcp),PCP (dfm/pcp),synth_p200_g6,"Synth Cell p=200, γ=6",PASS,6.0,0.366,"PASS
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p200_g0,"Synthetic p=200, γ=0",PASS,1.73,0.223,"PASS
+1.7° (3.8° U)"
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p200_g2,"Synthetic p=200, γ=2",PASS,4.9,0.309,"PASS
+4.9° (6.6° U)"
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p200_g4,"Synthetic p=200, γ=4",PASS,6.57,0.3,"PASS
+6.6° (6.9° U)"
+PCP (dfm/pcp),PCP (dfm/pcp),synth_p200_g6,"Synthetic p=200, γ=6",PASS,6.0,0.366,"PASS
 6.0° (6.9° U)"
 PCP (dfm/pcp),PCP (dfm/pcp),topgear_cc_scaled,TopGear 245×11 (0 NA),WARN,18.95,0.03,"WARN
 18.9° (0.03s)"
@@ -107,11 +159,21 @@ PCP (dfm/pcp),PCP (dfm/pcp),golub_top500,Golub-500 72×500 (q=2),FAIL,72.74,1.05
 72.7° (1.05s)"
 PCP (dfm/pcp),PCP (dfm/pcp),golub_full,Golub-Full 72×7129 (q=2),FAIL,79.24,13.266,"FAIL
 79.2° (13.3s)"
-ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,1.25,0.138,"PASS
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g0,"Synthetic p=20, γ=0",PASS,1.25,0.138,"PASS
 1.2° (3.6° U)"
-ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g6,"Synth Cell p=20, γ=6",FAIL,47.85,0.133,"FAIL
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g2,"Synthetic p=20, γ=2",PASS,7.75,0.138,"PASS
+7.7° (10.4° U)"
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g4,"Synthetic p=20, γ=4",FAIL,26.89,0.134,"FAIL
+26.9° (26.1° U)"
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p20_g6,"Synthetic p=20, γ=6",FAIL,47.85,0.133,"FAIL
 47.9° (47.8° U)"
-ROBPCA (RobPy),ROBPCA (RobPy),synth_p200_g6,"Synth Cell p=200, γ=6",FAIL,25.28,0.141,"FAIL
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p200_g0,"Synthetic p=200, γ=0",PASS,1.51,0.137,"PASS
+1.5° (3.3° U)"
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p200_g2,"Synthetic p=200, γ=2",PASS,6.91,0.142,"PASS
+6.9° (9.1° U)"
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p200_g4,"Synthetic p=200, γ=4",WARN,15.85,0.137,"WARN
+15.8° (16.6° U)"
+ROBPCA (RobPy),ROBPCA (RobPy),synth_p200_g6,"Synthetic p=200, γ=6",FAIL,25.28,0.141,"FAIL
 25.3° (25.3° U)"
 ROBPCA (RobPy),ROBPCA (RobPy),topgear_cc_scaled,TopGear 245×11 (0 NA),PASS,4.1,0.087,"PASS
 4.1° (0.09s)"
@@ -125,15 +187,25 @@ ROBPCA (RobPy),ROBPCA (RobPy),golub_top500,Golub-500 72×500 (q=2),FAIL,27.01,0.
 27.0° (0.07s)"
 ROBPCA (RobPy),ROBPCA (RobPy),golub_full,Golub-Full 72×7129 (q=2),FAIL,80.47,0.099,"FAIL
 80.5° (0.10s)"
-Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,3.37,0.001,"PASS
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g0,"Synthetic p=20, γ=0",PASS,3.37,0.001,"PASS
 3.4° (4.8° U)"
-Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g6,"Synth Cell p=20, γ=6",FAIL,43.02,0.001,"FAIL
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g2,"Synthetic p=20, γ=2",PASS,7.79,0.001,"PASS
+7.8° (10.3° U)"
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g4,"Synthetic p=20, γ=4",FAIL,23.21,0.001,"FAIL
+23.2° (22.8° U)"
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p20_g6,"Synthetic p=20, γ=6",FAIL,43.02,0.001,"FAIL
 43.0° (42.8° U)"
-Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p200_g6,"Synth Cell p=200, γ=6",FAIL,25.03,0.006,"FAIL
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p200_g0,"Synthetic p=200, γ=0",PASS,2.93,0.006,"PASS
+2.9° (4.3° U)"
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p200_g2,"Synthetic p=200, γ=2",PASS,7.22,0.006,"PASS
+7.2° (9.4° U)"
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p200_g4,"Synthetic p=200, γ=4",WARN,15.91,0.006,"WARN
+15.9° (16.8° U)"
+Spherical PCA (RobPy),Spherical PCA (RobPy),synth_p200_g6,"Synthetic p=200, γ=6",FAIL,25.03,0.006,"FAIL
 25.0° (24.9° U)"
 Spherical PCA (RobPy),Spherical PCA (RobPy),topgear_cc_scaled,TopGear 245×11 (0 NA),PASS,9.65,0.001,"PASS
 9.7° (0.00s)"
-Spherical PCA (RobPy),Spherical PCA (RobPy),topgear_scaled_na,TopGear NA 296×11 (95 NA),TIMEOUT,,60.02,"HANG
+Spherical PCA (RobPy),Spherical PCA (RobPy),topgear_scaled_na,TopGear NA 296×11 (95 NA),TIMEOUT,,60.02,"TIMEOUT
 >60s (NaN)"
 Spherical PCA (RobPy),Spherical PCA (RobPy),glass_raw,Glass Raw 180×750 (0-var),WARN,12.12,0.116,"WARN
 12.1° (0.12s)"
@@ -143,11 +215,21 @@ Spherical PCA (RobPy),Spherical PCA (RobPy),golub_top500,Golub-500 72×500 (q=2)
 81.0° (0.04s)"
 Spherical PCA (RobPy),Spherical PCA (RobPy),golub_full,Golub-Full 72×7129 (q=2),FAIL,88.51,22.199,"FAIL
 88.5° (22.2s)"
-PCA (scikit-learn),PCA (scikit-learn),synth_p20_g0,"Synth Clean p=20, γ=0",PASS,1.27,0.001,"PASS
+PCA (scikit-learn),PCA (scikit-learn),synth_p20_g0,"Synthetic p=20, γ=0",PASS,1.27,0.001,"PASS
 1.3° (3.4° U)"
-PCA (scikit-learn),PCA (scikit-learn),synth_p20_g6,"Synth Cell p=20, γ=6",FAIL,44.36,0.001,"FAIL
+PCA (scikit-learn),PCA (scikit-learn),synth_p20_g2,"Synthetic p=20, γ=2",PASS,6.81,0.0,"PASS
+6.8° (10.1° U)"
+PCA (scikit-learn),PCA (scikit-learn),synth_p20_g4,"Synthetic p=20, γ=4",FAIL,27.14,0.001,"FAIL
+27.1° (27.0° U)"
+PCA (scikit-learn),PCA (scikit-learn),synth_p20_g6,"Synthetic p=20, γ=6",FAIL,44.36,0.001,"FAIL
 44.4° (43.9° U)"
-PCA (scikit-learn),PCA (scikit-learn),synth_p200_g6,"Synth Cell p=200, γ=6",FAIL,25.2,0.004,"FAIL
+PCA (scikit-learn),PCA (scikit-learn),synth_p200_g0,"Synthetic p=200, γ=0",PASS,0.81,0.003,"PASS
+0.8° (3.2° U)"
+PCA (scikit-learn),PCA (scikit-learn),synth_p200_g2,"Synthetic p=200, γ=2",PASS,6.41,0.004,"PASS
+6.4° (8.7° U)"
+PCA (scikit-learn),PCA (scikit-learn),synth_p200_g4,"Synthetic p=200, γ=4",WARN,15.57,0.004,"WARN
+15.6° (16.3° U)"
+PCA (scikit-learn),PCA (scikit-learn),synth_p200_g6,"Synthetic p=200, γ=6",FAIL,25.2,0.004,"FAIL
 25.2° (25.2° U)"
 PCA (scikit-learn),PCA (scikit-learn),topgear_cc_scaled,TopGear 245×11 (0 NA),FAIL,81.02,0.001,"FAIL
 81.0° (0.00s)"

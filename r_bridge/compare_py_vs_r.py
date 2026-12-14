@@ -17,6 +17,9 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import argparse
+from functools import lru_cache
+from hashlib import sha256
+from importlib.metadata import version, PackageNotFoundError
 import shutil
 import subprocess
 import sys
@@ -34,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 from metrics import largest_principal_angle  # noqa: E402
 from scenarios.paper_setting import SEED_BASE, generate  # noqa: E402
 
-RSCRIPT = os.environ.get("RSCRIPT", r"C:\Program Files\R\R-4.6.2\bin\Rscript.exe")
+RSCRIPT = os.environ.get("RSCRIPT", shutil.which("Rscript") or r"C:\Program Files\R\R-4.6.2\bin\Rscript.exe")
 RLIB = os.environ.get("RLIB", str(Path(os.environ.get("LOCALAPPDATA", "")) / "R" / "win-library" / "4.6"))
 CELLPCA_CODE = ROOT / "vendor" / "r_cellpca_download" / "extracted" / "cellPCA_R_code_and_example_script" / "cellPCA_code.R"
 
@@ -49,8 +52,27 @@ R_METHODS = {
 }
 
 
+@lru_cache(maxsize=1)
+def implementation_digest():
+    h = sha256()
+    for path in [*sorted((ROOT / "adapters").glob("*.py")), ROOT / "r_bridge/fit_r.R", CELLPCA_CODE]:
+        if path.exists():
+            h.update(path.read_bytes())
+    for name in ("numpy", "scipy", "scikit-learn", "robpy", "robustcov", "fbpca"):
+        try:
+            h.update(f"{name}={version(name)}".encode())
+        except PackageNotFoundError:
+            h.update(f"{name}=missing".encode())
+    return h.digest()
+
+
+@lru_cache(maxsize=512)
 def key_of(p: int, g: float, seed: int) -> str:
-    return f"p{p}_g{g:g}_s{seed}"
+    X, U = generate(p, g, seed)
+    h = sha256(implementation_digest())
+    h.update(X.tobytes())
+    h.update(U.tobytes())
+    return f"p{p}_g{g:g}_s{seed}_{h.hexdigest()[:24]}"
 
 
 def run_r_cache(ps, gammas, seeds, n_procs):
@@ -131,7 +153,7 @@ def run_py_cache(methods, ps, gammas, seeds, workers):
                 for s in range(seeds):
                     seed = SEED_BASE + s
                     k = key_of(p, g, seed)
-                    if k not in cached[m]:
+                    if k not in cached[m] or k not in times[m]:
                         todo.append((m, SHORT[m], p, g, seed))
 
     print(f"Python loadings to compute: {len(todo)} (workers={workers})", flush=True)

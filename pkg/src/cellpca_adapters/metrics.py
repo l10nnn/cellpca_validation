@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.linalg import subspace_angles
 
 
 def principal_angles(V: np.ndarray, U: np.ndarray) -> np.ndarray:
     """All principal angles (degrees, ascending) between ``span(V)`` and ``span(U)``.
 
-    Both ``V`` and ``U`` are orthonormalized via QR, so neither argument needs to be
+    Both ``V`` and ``U`` are orthonormalized by SciPy, so neither argument needs to be
     pre-orthonormalized, and the metric is invariant to rotation, sign flips, and scaling.
     """
     V_arr = np.asarray(V, dtype=np.float64)
@@ -18,11 +19,11 @@ def principal_angles(V: np.ndarray, U: np.ndarray) -> np.ndarray:
         raise ValueError(f"Row mismatch: V has {V_arr.shape[0]} rows, U has {U_arr.shape[0]}")
     if V_arr.shape[1] == 0 or U_arr.shape[1] == 0:
         raise ValueError("V and U must have at least one column")
-    Qv, _ = np.linalg.qr(V_arr)
-    Qu, _ = np.linalg.qr(U_arr)
-    svals = np.linalg.svd(Qv.T @ Qu, compute_uv=False)
-    angles = np.degrees(np.arccos(np.clip(svals, -1.0, 1.0)))
-    return np.sort(angles)
+    # SciPy uses residual sines for small angles where arccos loses precision.
+    angles = subspace_angles(V_arr, U_arr)
+    if not angles.size:
+        raise ValueError("Both subspaces must have positive rank")
+    return np.degrees(angles[::-1])
 
 
 def largest_principal_angle(V: np.ndarray, U: np.ndarray) -> float:

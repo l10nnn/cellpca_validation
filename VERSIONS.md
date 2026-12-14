@@ -1,3 +1,5 @@
+> Для актуального прогона см. [проверку от 14 декабря](review/RECHECK.md). Ниже сохранена история предыдущих версий.
+
 # Environment and provenance (run of 4 Nov 2026)
 
 ## System

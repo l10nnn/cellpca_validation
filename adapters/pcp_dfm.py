@@ -3,6 +3,7 @@
 pcp.py is not stored in this repository (its licence is not yet verified). On first use it is downloaded
 from the pinned URL into vendor/pcp_dfm.py and accepted only if its sha256 matches the version we ran.
 """
+from functools import lru_cache
 import hashlib
 import importlib.util
 import urllib.request
@@ -28,10 +29,13 @@ def _ensure_pcp_file():
     PCP_PATH.write_bytes(blob)
 
 
-_ensure_pcp_file()
-_spec = importlib.util.spec_from_file_location("pcp_dfm_vendor", PCP_PATH)
-_pcp = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_pcp)
+@lru_cache(maxsize=1)
+def _load_pcp():
+    _ensure_pcp_file()
+    spec = importlib.util.spec_from_file_location("pcp_dfm_vendor", PCP_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def pcp_dfm(X, q=2):
@@ -39,5 +43,5 @@ def pcp_dfm(X, q=2):
 
     Settings (maxiter=300, exact SVD, median centring) are the ones used in setting_check.py.
     """
-    L, _, _ = _pcp.pcp(X - np.median(X, 0), maxiter=300, svd_method="exact")
+    L, _, _ = _load_pcp().pcp(X - np.median(X, 0), maxiter=300, svd_method="exact")
     return np.linalg.svd(L, full_matrices=False)[2][:q].T

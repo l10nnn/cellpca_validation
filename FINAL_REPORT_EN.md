@@ -11,17 +11,17 @@
 
 Classical PCA and rowwise-robust methods (`ROBPCA`, `Spherical PCA`) break down under cellwise contamination, where outlying values are scattered across individual entries of a data matrix $X \in \mathbb{R}^{n \times p}$: at 20% cellwise contamination, the probability of a completely clean row is $0.8^{20} \approx 1.15\%$ at $p=20$ and practically zero at $p=200$. In R, the established references are `cellWise::MacroPCA` (Hubert, Rousseeuw, & Van den Bossche, 2019) and `cellPCA` (Centofanti, Hubert, & Rousseeuw, 2024, arXiv:2408.13596). Several Python implementations exist (`robustcov.CellPCA`, `RobPy` with `DDC` and `ROBPCA`, `dfm/pcp`), but no systematic independent validation against the R references had been published.
 
-We completed a full end-to-end validation covering:
+The validation covers the following areas.
 1. **Direct pairwise Python vs. R comparison** across 200 synthetic datasets ($n=100$, $p \in \{20, 200\}$, 20% shifted cells, $\gamma \in \{0, 2, 4, 6\}$, 25 seeds), running R strictly as a black box via `Rscript` + CSV (no `rpy2`).
-2. **Source-level root-cause investigations** isolating exact defects in `robustcov 0.2.1` and `RobPy 0.0.6`.
+2. Diagnostics for robustcov 0.2.1 and RobPy 0.0.6.
 3. **Real-dataset validation** on `TopGear`, `Glass`, and `Golub` (up to $72 \times 7129$), explicitly testing real missing values (`NaN`) and zero-variance spectral channels.
-4. **Packaging our 6 unified adapters, metrics, synthetic scenarios, runner, and optional black-box R bridge** into a standalone pip package `cellpca-adapters` (`0.1.0`) with **97.61%** test coverage (26/26 passed, zero vendored third-party code).
+4. **Packaging our 6 unified adapters, metrics, synthetic scenarios, runner, and optional black-box R bridge** into a standalone pip package `cellpca-adapters` (`0.1.0`) with **97.31%** test coverage (27/27 passed, zero vendored third-party code).
 5. **A data-driven Applicability & Failure Map** cataloging 9 verified failure modes (`F1`–`F9`), a practical decision guide, and reproducible maintainer bug reports.
 
 ### Headline Findings
-- **`CellPCA (robustcov 0.2.1)` is the only Python tool that scales to high dimensions ($p \in [200, 7129]$) while staying close to R `cellPCA`:** direct pairwise angle $\angle(\hat{V}_{\text{Py}}, \hat{V}_{\text{R}})$ is **3.45°** on synthetic data ($p=200, \gamma=6$), **5.24°** on `Glass` ($180 \times 737$), and **10.75°** (flagging F1 **0.899**) on full `Golub` ($72 \times 7129$) in **3.02 s** — **52× faster** than R `cellPCA` (`157.89 s`) and **3× faster** than R `MacroPCA` (`9.18 s`). However, at low dimension under dense one-sided contamination ($p=20, \gamma=6$), it collapses into a bad local minimum in **18/25** runs (**45.01°** vs. R `cellPCA`) because it initializes with marginal clipping + SVD rather than `MacroPCA`.
+- At γ=6 the median CellPCA angle to R cellPCA was 3.45° at p=200 and 45.01° at p=20. Full Golub yielded 10.75° (WARN), with a single timing of 3.02 s versus 157.89 s for R cellPCA.
 - **`RobPy 0.0.6` (`DDC -> ROBPCA`) has two concrete defects:** its default `CellwiseOneStepM` scale estimator inflates scale by **1.83×–1.91×**, driving error to **25.16°–41.17°** at $p=20, \gamma=6$, and `_get_predicted_values()` hardcodes `>= 0.5` instead of `self.min_correlation`. Switching to `OneStepWrapping()` cuts error to **4.51°** (**2.41°** vs. R `cellWise::DDC -> ROBPCA`, Jaccard flag overlap **0.972**). Due to its pure-Python $O(p^2)$ loop without `fastDDC`, RobPy `DDC` times out (`>60 s`) for all $p \ge 500$.
-- **Critical real-world edge-case failures:** on `TopGear` with 95 real `NaN`s, `Spherical PCA (RobPy)` hangs indefinitely (`>60 s`) and `PCP (dfm/pcp)` fails silently (**80.07°** vs. R `MacroPCA`). Both failure modes are guarded upfront in `cellpca-adapters`.
+- On incomplete TopGear, Spherical PCA exceeded 60 s and PCP returned a subspace 80.07° from MacroPCA.
 
 ---
 
@@ -40,7 +40,7 @@ We completed a full end-to-end validation covering:
 ### 2.2. Evaluation Metrics
 1. **Largest principal angle** between $\operatorname{span}(V)$ and $\operatorname{span}(U)$:
    $$\theta_{\max}(V, U) = \arccos\!\bigl(\sigma_{\min}(Q_V^\top Q_U)\bigr) \in [0^\circ, 90^\circ],$$
-   where $Q_V, Q_U$ are orthonormal QR bases. The metric is invariant to column ordering, sign flips, loading scale, and in-subspace rotations. We report both error against ground truth $\theta_{\max}(\hat{V}, U)$ (synthetic) and **direct pairwise disagreement** $\theta_{\max}(\hat{V}_{\text{Py}}, \hat{V}_{\text{R}})$ on identical matrices $X$ (synthetic and real).
+   where $Q_V, Q_U$ are orthonormal bases. The metric is invariant to column ordering, sign flips, loading scale, and in-subspace rotations. We report both error against ground truth $\theta_{\max}(\hat{V}, U)$ (synthetic) and **direct pairwise disagreement** $\theta_{\max}(\hat{V}_{\text{Py}}, \hat{V}_{\text{R}})$ on identical matrices $X$ (synthetic and real).
 2. **Cellwise outlier flagging agreement:** Precision, Recall, F1, and Jaccard overlap against ground-truth contamination masks (synthetic) and against R `MacroPCA` / `cellPCA` flags (real datasets).
 
 ### 2.3. Synthetic Setting and Methodological Check D1 (`MacroPCA` Scaling)
@@ -52,7 +52,9 @@ Our generator (`scenarios/paper_setting.py`) approximates Centofanti et al. (202
 
 ## 3. Synthetic Benchmark: Direct Pairwise Python vs. R Validation
 
-All 400 R reference fits (`200 MacroPCA + 200 cellPCA`) reproduced our stored `results/angles_raw_r.csv` with a maximum absolute discrepancy of `0.00e+00°`. Full results are stored in `results/py_vs_r_summary.csv` (2,600 raw pairwise rows in `results/py_vs_r_angles_raw.csv`).
+**Recheck, 14 December 2026.** All 400 archived R angles to U agree across files. No fresh R fits were made here. All [104 summary groups](results/py_vs_r_summary.csv) were checked against 2,600 records.
+
+**Slide 9 tolerance.** We interpret R–R as the angle between MacroPCA and cellPCA on each shared input. Compare median Python to R cellPCA angle with max(1°, 95th percentile of 25 R–R angles) per setting. [All 48 decisions](results/conformance.csv) yield 7 of 8 settings for CellPCA, 6 for PCP, 5 for DDC, 4 each for PCA and ROBPCA, 2 for Spherical PCA. At p=20, γ=4 even 29.70° passes a 40.24° limit. Between-method spread cannot measure within-method repeatability. The map uses separate practical cutoffs of 10° and 20°. The table is selective. Full results include γ=2.
 
 ![Direct pairwise subspace angles: Python vs R cellPCA](results/fig_py_vs_r.png)
 
@@ -94,9 +96,9 @@ All 400 R reference fits (`200 MacroPCA + 200 cellPCA`) reproduced our stored `r
 ## 4. Root-Cause Investigations
 
 ### 4.1. Why `CellPCA (robustcov 0.2.1)` Collapses at $p = 20, \gamma = 6$ but Succeeds at $p = 200$
-Fresh runs with `robustcov 0.2.1` confirmed the earlier `0.2.0` lead (`results/robustcov_021_diagnostic.csv`): at $p=20, \gamma=6$, the median error is **45.92°**, with stark bimodality (IQR **7.34°–52.52°**).
-- **Casewise-weight ablation (`case_b = 100, case_c = 200`):** produced identical numbers to 3 decimal places (`med_case_weight = 1.0`), ruling out rowwise downweighting as the cause.
-- **Root cause — initialization:** unlike the authors' R implementation (which initializes via `MacroPCA`), `CellwiseRobustPCA._initialize()` applies marginal $\pm 2.5\hat{\sigma}_j$ clipping followed by standard SVD. Under 20% positive shifts at $p=20, \gamma=6$, this initializer starts at a median angle of **46.18°** from $U$, inflating the fixed `residual_scales_`. Non-convex IRLS recovers the true subspace in only **7/25** seeds (median **5.02°**), while **18/25** seeds remain trapped in a poor local minimum (median **49.19°**). At $p=200$, the stronger signal eigenvalues ($104.88, 73.42$) keep the initial SVD close enough for 25/25 runs to converge cleanly (**5.04°**, flagging F1 **0.995**).
+Archived runs with `robustcov 0.2.1` confirmed the earlier `0.2.0` lead (`results/robustcov_021_diagnostic.csv`): at $p=20, \gamma=6$, the median error is **45.92°**, with stark bimodality (IQR **7.34°–52.52°**).
+- Changing case_b to 100 and case_c to 200 altered angles to U by up to 0.00293° here and 0.01197° across the grid.
+- [Paired Linux experiment](results/initialization.csv), p=20, γ=6. DDC with OneStepWrapping imputation was applied only to the initialization input. Iterations used original X. Median initial error fell from 44.90° to 5.16° and final error to U from 42.02° to 3.97°. Error improved in 24 of 25 pairs. Convergence counts were 20 and 25. Initialization also changes fixed residual scales, so objective values cannot be directly compared. Local optimality remains unproven.
 
 ### 4.2. Why Default `DDC -> ROBPCA` (`RobPy 0.0.6`) Failed — Two Verified Defects
 Head-to-head comparison of `robpy.outliers.DDC` against R `cellWise::DDC` on identical datasets ($p=20$, 10 seeds, `results/ddc_diagnostic.csv`) isolated two independent bugs:
@@ -134,7 +136,7 @@ All three datasets were exported to bit-identical matrices shared by Python and 
 | **`DDC(def)->ROBPCA`** | 4.16° (`0.23 s`, F1=0.560) | 6.87° (`0.25 s`, F1=0.580) | `ValueError` (≤3 uniq.) | `timeout (>60s)` | `timeout (>60s)` | `timeout (>60s)` |
 | **`PCP (dfm/pcp)`** | 18.95° (`0.03 s`) | **80.07°** *(silent fail)* | 22.07°* (`7.65 s`) | 15.84°* (`7.63 s`) | 72.74° (`1.05 s`) | 79.24° (`13.27 s`) |
 | **`ROBPCA (RobPy)`** | 4.10° (`0.09 s`) | `ValueError` (`NaN`) | 16.85° vs MP (`0.11 s`) | 5.60° (`0.10 s`) | 27.01° (`0.07 s`) | 80.47° (`0.10 s`) |
-| **`Spherical PCA (RobPy)`** | 9.65° (`0.00 s`) | **`HANG >60s` (`NaN`)** | 12.12° vs MP (`0.12 s`) | 11.50° (`0.11 s`) | 81.00° (`0.04 s`) | 88.51° (`22.20 s`) |
+| **`Spherical PCA (RobPy)`** | 9.65° (`0.00 s`) | **`timeout >60s` (`NaN`)** | 12.12° vs MP (`0.12 s`) | 11.50° (`0.11 s`) | 81.00° (`0.04 s`) | 88.51° (`22.20 s`) |
 | **`PCA (scikit-learn)`** | 81.02° (`0.00 s`) | `ValueError` (`NaN`) | 17.66° vs MP (`0.00 s`) | 6.78° (`0.00 s`) | 77.89° (`0.01 s`) | 76.45° (`0.01 s`) |
 
 *\*`PCP` did not converge within 300 iterations on `Glass` (`WARNING: convergence not reached`).*
@@ -148,9 +150,9 @@ All three datasets were exported to bit-identical matrices shared by Python and 
 ![Applicability and Failure Map across synthetic and real regimes](results/fig_applicability_map.png)
 
 ### Practical Tool-Selection Guide
-- **High-dimensional data ($p \ge 200$, `Glass`, `Golub`):** Use **`CellPCA (robustcov 0.2.1)`** (34×–83× faster than R `cellPCA` with strong subspace & flag agreement) or **R `MacroPCA(fastDDC = TRUE)`**. Avoid `RobPy DDC` ($O(p^2)$ timeout) and rowwise methods (`ROBPCA` / `Spherical PCA`).
-- **Low-dimensional data ($p \lesssim 50$) with dense (~20%) cellwise contamination:** Use **`DDC(OneStepWrapping) -> ROBPCA`** (`get_adapter("ddc_wrap")` in `cellpca-adapters`) or R `cellPCA` / `MacroPCA`. Avoid default `RobPy DDC` (scale inflation) and `robustcov.CellPCA` (initialization local minima).
-- **Data with real missing values (`NaN`):** Use `CellPCA (robustcov 0.2.1)` or `DDC(wrap) -> ROBPCA`; never pass raw `NaN`s into `Spherical PCA (RobPy)` (hang) or `PCP (dfm/pcp)` (silent 80° failure).
+- CellPCA reached 5.24° on clean Glass. Both Golub results merit scrutiny (10.99°, 10.75°). F1 measures agreement with R flags.
+- DDC(wrap) was useful at p=20, γ=6. At γ=4 its error to U remained 22.43°. N/A indicates missing direct R cellPCA comparison.
+- **Data with real missing values (`NaN`):** Use `CellPCA (robustcov 0.2.1)` or `DDC(wrap) -> ROBPCA`; never pass raw `NaN`s into `Spherical PCA (RobPy)` (timeout) or `PCP (dfm/pcp)` (silent 80° failure).
 - **Raw spectral/sparse matrices with zero-variance columns:** Pre-filter constant columns (equivalent to `cellWise::checkDataSet`) before running `RobPy DDC` or R `cellPCA`.
 
 The full 9-entry failure catalog (`F1`–`F9`) and maintainer bug reports for `RobPy` (3 issues) and `robustcov` (1 issue) are recorded in `results/failure_catalog.csv` and `results/APPLICABILITY_REPORT.md`.
@@ -165,10 +167,10 @@ The full 9-entry failure catalog (`F1`–`F9`) and maintainer bug reports for `R
 - **6 unified adapters:** `PCAAdapter`, `ROBPCAAdapter`, `SphericalPCAAdapter` *(upfront `NaN` guard)*, `DDCRobPCAAdapter` *(exposing `scale_estimator="wrapping"` and `patch_min_correlation=True`)*, `CellPCARobustcovAdapter`, and `PCPAdapter` *(upfront `NaN` guard + SHA-256 verification)*.
 - **Validation toolkit:** `metrics.py`, `scenarios.py`, `r_bridge.py` (`RReferenceAdapter`), and `runner.py`.
 - **Verification:**
-  - Clean wheel & sdist build with zero warnings (`cellpca_adapters-0.1.0-py3-none-any.whl`, `.tar.gz`).
-  - `pytest`: **26/26 passed**, **97.61%** statement + branch coverage (`fail_under = 80`).
-  - Verified live from an external directory across all 8 Python adapter configurations and live against `Rscript.exe` (`MacroPCA`: 5.67°, F1=0.954; `cellPCA`: 4.62°, F1=0.994).
-  - Repository integrity checks: `review/sanity_checks.py` (**25/25 passed**), `slides/check_numbers.py` (**unverified numbers: none**).
+  - Original team record (26 Nov). Clean wheel & sdist build with zero warnings (`cellpca_adapters-0.1.0-py3-none-any.whl`, `.tar.gz`).
+  - 14 Dec 2026: 27/27 package tests passed, statement and branch coverage 97.31% (target 80%).
+  - Original team record (26 Nov). Verified live from an external directory across all 8 Python adapter configurations and live against `Rscript.exe` (`MacroPCA`: 5.67°, F1=0.954; `cellPCA`: 4.62°, F1=0.994).
+  - Three audit tests and the slide check passed. 22/25 sanity checks passed. Three angles on regenerated matrices differ from the archive. See [protocol](review/RECHECK.md).
 
 ### Installation & Test Commands
 ```powershell
@@ -181,4 +183,4 @@ pytest cellpca_validation/pkg/tests --cov=cellpca_adapters --cov-config=cellpca_
 ## 8. Limitations & Conclusion
 
 - Our synthetic contamination setting focuses on one-sided uniform cellwise shifts ($+\gamma\sigma_j$ in 20% of cells); symmetric/two-sided shifts, structured/block contamination, and automatic rank selection ($q$) remain natural extensions.
-- All project milestones are complete: Python cellwise-robust PCA tools have been independently validated against R references on both synthetic and real datasets, concrete root causes of failures in `robustcov` and `RobPy` have been isolated, and the adapters plus validation suite have been packaged with 97.61% test coverage alongside an empirical applicability and failure map.
+- [Exploratory Python grid](results/reduced_grid.csv), five seeds per setting at γ=0 and 6 with an extended spectrum. At γ=6 median CellPCA errors to U were 4.28°, 5.12°, 4.25° for p=50, 500, 1000. Fresh R comparisons, within-method R repeatability and evidence of maintainer submissions remain outstanding.

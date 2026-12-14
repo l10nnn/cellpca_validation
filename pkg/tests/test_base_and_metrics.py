@@ -145,3 +145,12 @@ def test_cell_flag_metrics():
         cell_flag_metrics(np.zeros((2, 2)), np.zeros((2, 3)))
     with pytest.raises(ValueError, match="valid_mask"):
         cell_flag_metrics(pred, truth, valid_mask=np.ones((2, 2)))
+
+
+def test_nearly_coincident_subspaces():
+    basis = np.eye(3)[:, :2]
+    tilted = basis.copy()
+    tilted[2, 0] = 1e-10
+    assert largest_principal_angle(basis, tilted) == pytest.approx(np.degrees(1e-10), abs=1e-14)
+    with pytest.raises(ValueError, match="positive rank"):
+        principal_angles(basis, np.zeros_like(basis))
