@@ -172,9 +172,9 @@ The full 9-entry failure catalog (`F1`–`F9`) and maintainer bug reports for `R
   - Original team record (26 Nov). Verified live from an external directory across all 8 Python adapter configurations and live against `Rscript.exe` (`MacroPCA`: 5.67°, F1=0.954; `cellPCA`: 4.62°, F1=0.994).
   - Three audit tests and the slide check passed. 22/25 sanity checks passed. Three angles on regenerated matrices differ from the archive. See [protocol](review/RECHECK.md).
 
-### Installation & Test Commands
+### Installation & Test Commands, pip instable with github
 ```powershell
-pip install -e "./cellpca_validation/pkg[all,dev]"
+pip install "git+https://github.com/l10nnn/cellpca_validation.git#subdirectory=pkg"
 pytest cellpca_validation/pkg/tests --cov=cellpca_adapters --cov-config=cellpca_validation/pkg/pyproject.toml
 ```
 
