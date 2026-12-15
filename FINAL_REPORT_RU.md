@@ -13,7 +13,7 @@
 
 Проверены следующие аспекты проекта.
 1. **Прямое попарное сравнение Python vs R** на 200 синтетических выборках ($n=100$, $p \in \{20, 200\}$, 20% сдвинутых ячеек, $\gamma \in \{0, 2, 4, 6\}$, 25 сидов), где R используется строго как black-box через `Rscript` + CSV без `rpy2`.
-2. Диагностика расхождений robustcov 0.2.1 и RobPy 0.0.6.
+2. **Диагностика расхождений `robustcov 0.2.1` и `RobPy 0.0.6`** с проверкой чувствительности к инициализации и дефектов шкалы/порога.
 3. **Валидация на трёх реальных датасетах** (`TopGear`, `Glass`, `Golub` до размерности $72 \times 7129$), включая реальные пропуски (`NaN`) и каналы с нулевой дисперсией.
 4. **Упаковка наших 6 унифицированных адаптеров, метрик, сценариев и black-box R-моста** в самостоятельный `pip`-пакет `cellpca-adapters` (`0.1.0`) с покрытием тестами **97.31%** (27/27 passed, без копирования чужого кода).
 5. **Построение итоговой карты применимости и каталога 9 режимов отказов (`F1`–`F9`).**
@@ -164,7 +164,7 @@
 В `cellpca_validation/pkg/` собран самостоятельный `pip`-пакет (PEP 621, `setuptools`, `src`-layout), содержащий **только наш код** (сторонние библиотеки — внешние зависимости; код без проверенной лицензии — `dfm/pcp` и R `cellPCA_code.R` — не включается; R вызывается только как black-box через `Rscript` + CSV):
 
 - **Единый интерфейс:** `BasePCAAdapter` / `FitResult(method, loadings, seconds, cell_flags, metadata)` + вызов `adapter(X, q) -> (p, q)`.
-- **6 адаптеров:** `PCAAdapter`, `ROBPCAAdapter`, `SphericalPCAAdapter` *(с защитой от `NaN`-зависания)*, `DDCRobPCAAdapter` *(с `scale_estimator="wrapping"` и опцией `patch_min_correlation=True`)*, `CellPCARobustcovAdapter`, `PCPAdapter` *(с защитой от `NaN` и проверкой `sha256`)*.
+- **6 адаптеров:** `PCAAdapter`, `ROBPCAAdapter`, `SphericalPCAAdapter` *(с upfront-защитой от `NaN`)*, `DDCRobPCAAdapter` *(с `scale_estimator="wrapping"` и опцией `patch_min_correlation=True`)*, `CellPCARobustcovAdapter`, `PCPAdapter` *(с защитой от `NaN` и проверкой `sha256`)*.
 - **Валидационное ядро:** `metrics.py`, `scenarios.py`, `r_bridge.py` (`RReferenceAdapter`), `runner.py`.
 - **Качество и тестирование:**
   - Исходный отчёт команды от 26 ноября. Сборка без предупреждений: `cellpca_adapters-0.1.0-py3-none-any.whl` и `.tar.gz`.
