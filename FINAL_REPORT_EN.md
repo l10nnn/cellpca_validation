@@ -13,7 +13,7 @@ Classical PCA and rowwise-robust methods (`ROBPCA`, `Spherical PCA`) break down 
 
 The validation covers the following areas.
 1. **Direct pairwise Python vs. R comparison** across 200 synthetic datasets ($n=100$, $p \in \{20, 200\}$, 20% shifted cells, $\gamma \in \{0, 2, 4, 6\}$, 25 seeds), running R strictly as a black box via `Rscript` + CSV (no `rpy2`).
-2. Diagnostics for robustcov 0.2.1 and RobPy 0.0.6.
+2. **Diagnostics for `robustcov 0.2.1` and `RobPy 0.0.6`** isolating initialization sensitivity and scale/threshold defects.
 3. **Real-dataset validation** on `TopGear`, `Glass`, and `Golub` (up to $72 \times 7129$), explicitly testing real missing values (`NaN`) and zero-variance spectral channels.
 4. **Packaging our 6 unified adapters, metrics, synthetic scenarios, runner, and optional black-box R bridge** into a standalone pip package `cellpca-adapters` (`0.1.0`) with **97.31%** test coverage (27/27 passed, zero vendored third-party code).
 5. **A data-driven Applicability & Failure Map** cataloging 9 verified failure modes (`F1`–`F9`), a practical decision guide, and reproducible maintainer bug reports.
@@ -172,7 +172,7 @@ The full 9-entry failure catalog (`F1`–`F9`) and maintainer bug reports for `R
   - Original team record (26 Nov). Verified live from an external directory across all 8 Python adapter configurations and live against `Rscript.exe` (`MacroPCA`: 5.67°, F1=0.954; `cellPCA`: 4.62°, F1=0.994).
   - Three audit tests and the slide check passed. 22/25 sanity checks passed. Three angles on regenerated matrices differ from the archive. See [protocol](review/RECHECK.md).
 
-### Installation & Test Commands, pip instable with github
+### Installation & Test Commands, pip installable with github
 ```powershell
 pip install "git+https://github.com/l10nnn/cellpca_validation.git#subdirectory=pkg"
 pytest cellpca_validation/pkg/tests --cov=cellpca_adapters --cov-config=cellpca_validation/pkg/pyproject.toml
