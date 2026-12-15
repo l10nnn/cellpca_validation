@@ -172,10 +172,13 @@
   - Исходный отчёт команды от 26 ноября. Проверен живым сквозным прогоном всех 8 конфигураций адаптеров из внешней директории и живым вызовом `RReferenceAdapter` против `Rscript.exe` (`MacroPCA`: 5.67°, F1=0.954; `cellPCA`: 4.62°, F1=0.994).
   - Дополнительно прошли 3 теста аудита. Проверка слайдов прошла. В review/sanity_checks.py прошли 22/25 проверок, три угла на заново созданных матрицах отличаются от архива. Подробности в [протоколе](review/RECHECK.md).
 
-### Установка и проверка
+### Установка и проверка (включая установку с GitHub)
 ```powershell
-pip install -e "./cellpca_validation/pkg[all,dev]"
-pytest cellpca_validation/pkg/tests --cov=cellpca_adapters --cov-config=cellpca_validation/pkg/pyproject.toml
+# Установка напрямую с GitHub (со всеми бэкендами и тестами)
+pip install "cellpca-adapters[all,dev] @ git+https://github.com/l10nnn/cellpca_validation.git#subdirectory=pkg"
+# Или из корня клонированного репозитория:
+pip install -e "./pkg[all,dev]"
+pytest pkg/tests --cov=cellpca_adapters --cov-config=pkg/pyproject.toml
 ```
 
 ---
