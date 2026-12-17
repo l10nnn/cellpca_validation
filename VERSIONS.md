@@ -75,9 +75,10 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe check_equivalence.py
 .venv\Scripts\python.exe summarize.py
 .venv\Scripts\python.exe make_figure.py
-.venv\Scripts\python.exe slides\build_slides.py
-.venv\Scripts\python.exe slides\check_numbers.py
-powershell -File slides\render.ps1
+# Presentation build scripts (kept in the git repo; omitted from the code-only submission archive):
+# .venv\Scripts\python.exe slides\build_slides.py
+# .venv\Scripts\python.exe slides\check_numbers.py
+# powershell -File slides\render.ps1
 ```
 The runners are resumable: rows already in `results/angles_raw*.csv` are skipped.
 

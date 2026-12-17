@@ -24,3 +24,8 @@ pkg/build/
 pkg/src/*.egg-info/
 .coverage
 .pytest_cache/
+
+# Moodle submission archives & slide preview renders
+submission/
+*.zip
+slides/png_final/

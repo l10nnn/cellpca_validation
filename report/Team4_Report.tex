@@ -1,0 +1,282 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2024}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\textfloatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.5pt minus 1.5pt}
+\renewcommand{\arraystretch}{0.92}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!60!black
+}
+
+\title{Independent Validation and Unified Packaging of Cellwise-Robust PCA Tools in Python Against R References}
+
+\author{
+  Lev Lesnoi \qquad Dinara Bairamgazieva \qquad Semen Vashurin \\
+  High-Dimensional Data Analysis (HDDA) --- Industrial Track, Team 4 \\
+  \texttt{https://github.com/l10nnn/cellpca\_validation}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Classical PCA and rowwise-robust PCA (\texttt{ROBPCA}, \texttt{Spherical PCA}) break down under cellwise contamination, where outliers corrupt individual entries rather than whole rows. While R provides established references (\texttt{cellWise::MacroPCA} and authors' \texttt{cellPCA}), Python tools (\texttt{robustcov.CellPCA}, \texttt{RobPy}'s \texttt{DDC}$\to$\texttt{ROBPCA}, \texttt{dfm/pcp}) lacked cross-language validation against R, expose incompatible APIs, and fail on real-data edge cases. We present \texttt{cellpca-adapters} (v0.1.0), a \texttt{pip}-installable Python package unifying six PCA adapters with safety guards, subspace/flagging metrics, synthetic benchmarks, and an optional black-box R CLI bridge (\texttt{Rscript}+CSV, zero \texttt{rpy2} or copied R code), tested to \textbf{97.31\%} branch coverage (27 tests). Pairwise validation on 200 synthetic datasets ($p \in \{20, 200\}$, 20\% shifts, $\gamma \in \{0,2,4,6\}$), an extended grid ($p \in \{50, 500, 1000\}$), and three real datasets (\texttt{TopGear}, \texttt{Glass}, \texttt{Golub} up to $72 \times 7129$) shows: (i) \texttt{robustcov 0.2.1} tracks R \texttt{cellPCA} at $p=200$ ($3.45^\circ$, $0.08\text{ s}$) and \texttt{Glass} ($5.24^\circ$), and scales to full \texttt{Golub} in $3.02\text{ s}$ ($10.75^\circ$, flag F1 $0.899$), but is initialization-sensitive at $p=20, \gamma=6$ ($45.01^\circ$ vs.\ R; reduced from $42.02^\circ$ to $3.97^\circ$ in 24/25 pairs with \texttt{DDC} wrapping start); (ii) \texttt{RobPy 0.0.6}'s default \texttt{DDC} inflates scale $1.91\times$ and hardcodes a $0.5$ threshold (fixed via \texttt{OneStepWrapping}: $25.16^\circ \to 4.51^\circ$), yet times out ($>60\text{ s}$) at $p \ge 500$; and (iii) on \texttt{TopGear} with 95 \texttt{NaN}s, \texttt{Spherical PCA} exceeds $60\text{ s}$ and \texttt{PCP} silently returns an $80.07^\circ$-corrupted subspace.
+\end{abstract}
+
+\section{Problem and Ecosystem Gap}
+\label{sec:problem}
+
+In high-dimensional applications such as gene-expression microarrays, spectroscopy, and industrial sensor telemetry, anomalies rarely corrupt entire observations; instead, faulty measurements occur independently across individual cells of $X \in \mathbb{R}^{n \times p}$ \citep{rousseeuw2018ddc,hubert2019macropca}. Under independent cellwise contamination with rate $\varepsilon = 0.20$, the expected fraction of completely clean rows is $(1 - \varepsilon)^p$: just $1.15\%$ at $p=20$ and $\approx 4 \times 10^{-20}$ at $p=200$. Consequently, both classical PCA \citep{pedregosa2011sklearn} and casewise-robust estimators such as \texttt{ROBPCA} \citep{hubert2005robpca} and \texttt{Spherical PCA} \citep{locantore1999spherical} break down when $p$ grows.
+
+In R, practitioners rely on well-tested reference implementations: \texttt{cellWise::MacroPCA} \citep{hubert2019macropca,raymaekers2025cellwise} and the authors' \texttt{cellPCA} algorithm \citep{centofanti2024cellpca}. In Python, however, three practical gaps block reliable adoption:
+\begin{enumerate}
+  \item \textbf{No independent cross-language validation:} \texttt{scikit-learn} declined to add robust PCA in core (Issue \#5851 / PR \#6806), leaving users to external packages (\texttt{robustcov} \citep{miryusupov2026robustcov}, \texttt{RobPy} \citep{leyder2024robpy}, and \texttt{PCP} scripts \citep{candes2011pcp}). None of these packages ship tests comparing subspaces or cellwise outlier flags against R \texttt{MacroPCA} or \texttt{cellPCA}, especially for $p \gg n$ or dense contamination.
+  \item \textbf{Fragmented, unsafe APIs:} Loading matrices have inconsistent orientations ($q \times p$ in \texttt{scikit-learn} and \texttt{robustcov} vs.\ $p \times q$ in \texttt{RobPy}), inputs alternate between \texttt{ndarray} and \texttt{DataFrame}, and real-data edge cases (\texttt{NaN}s, zero-variance channels) trigger timeouts or silent corruption.
+  \item \textbf{No applicability map:} Practitioners lack concrete guidance on which Python estimator matches R at a given dimension $p$, contamination level $\gamma$, and runtime budget.
+\end{enumerate}
+
+Our target users are Python data scientists in bioinformatics, chemometrics, and industrial monitoring who need cellwise-robust dimension reduction without porting pipelines to R, as well as maintainers of \texttt{RobPy} and \texttt{robustcov} who benefit from minimal reproducible failure reports.
+
+\section{Comparison Against Existing Tools}
+\label{sec:existing}
+
+Table~\ref{tab:tools} summarizes the capabilities and limitations of current R and Python libraries alongside our unified layer \texttt{cellpca-adapters}. Crucially, our package does \emph{not} vendor third-party code: Python backends are declared as optional dependencies, unlicensed scripts (\texttt{dfm/pcp} and authors' \texttt{cellPCA\_code.R}) are never bundled, and R is invoked strictly as an external black-box process via \texttt{Rscript} and CSV files so that GPL licensing of \texttt{cellWise} does not contaminate our MIT-licensed package.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of existing cellwise/rowwise robust PCA tools and \texttt{cellpca-adapters} (v0.1.0). Native \texttt{NaN} and $p \ge 500$ scalability reflect our verified runs on \texttt{TopGear}, \texttt{Glass}, and \texttt{Golub} (Section~\ref{sec:real}).}
+\label{tab:tools}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Tool / Library & Lang. & Cellwise & Native \texttt{NaN} & $p \ge 500$ & License & Key Empirical Caveat \\
+\midrule
+\texttt{cellPCA} (authors) \citep{centofanti2024cellpca} & R & Yes & Filtered$^\dagger$ & Slow (158s) & Unstated & Refuses raw $>50\%$ NA row / 0-var cols \\
+\texttt{cellWise::MacroPCA} \citep{hubert2019macropca} & R & Yes & Yes & Fast (9.2s) & GPL$\ge$2 & Default \texttt{scale=TRUE} targets corr.\ matrix \\
+\texttt{robustcov.CellPCA} 0.2.1 & Py/C++ & Yes & Yes & Fast (3.0s) & MIT & Init-sensitive at $p=20, \gamma=6$ ($45.0^\circ$) \\
+\texttt{RobPy} \texttt{DDC}$\to$\texttt{ROBPCA} 0.0.6 & Py & Yes & Yes & Timeout & MIT & Default scale $1.91\times$; $O(p^2)$, no \texttt{fastDDC} \\
+\texttt{dfm/pcp} (\texttt{PCP}) \citep{candes2011pcp} & Py & Bounded & Silent fail & 13.3s & Unstated & Different estimand ($L+S$); $80.1^\circ$ on \texttt{NaN} \\
+\texttt{RobPy} \texttt{ROBPCA} / \texttt{Spherical} & Py & Rowwise & No / Timeout & 0.1s / 22s & MIT & Breaks down on dense cellwise shifts \\
+\texttt{scikit-learn} \texttt{PCA} & Py & No & No & 0.01s & BSD-3 & Non-robust lower bound \\
+\midrule
+\textbf{\texttt{cellpca-adapters} (ours)} & \textbf{Py} & \textbf{Unified} & \textbf{Guarded} & \textbf{Backends} & \textbf{MIT} & Uniform API, \texttt{NaN} guards, \texttt{ddc\_wrap}, R bridge \\
+\bottomrule
+\end{tabular}}
+\vspace{1pt}
+{\footnotesize $^\dagger$Accepts \texttt{NaN}s once \texttt{cellWise::checkDataSet()} removes rows/columns violating its missingness/scale thresholds.}
+\end{table}
+
+\section{Design, Mathematical Formulation, and Numerical Choices}
+\label{sec:design}
+
+\subsection{Estimands and Underlying Algorithms}
+We evaluate methods targeting a $q$-dimensional principal subspace $\operatorname{span}(V)$ with $V \in \mathbb{R}^{p \times q}$:
+\begin{itemize}
+  \item \textbf{Double-wrapping \texttt{cellPCA}} \citep{centofanti2024cellpca}: minimizes a nested M-scale objective combining a redescending hyperbolic-tangent wrapping loss $\rho_1$ on standardized cell residuals $r_{ij} / \hat{\sigma}_{1,j}$ with a $p$-dependent rowwise wrapping loss $\rho_2$ on aggregated row deviations $t_i = \bigl(\frac{1}{m_i}\sum_j m_{ij} \hat{\sigma}_{1,j}^2 \rho_1(r_{ij}/\hat{\sigma}_{1,j})\bigr)^{1/2}$ via iteratively reweighted least squares (IRLS). The R reference initializes $(U_0, V_0, \mu_0)$ with \texttt{MacroPCA} and M-scales, whereas \texttt{robustcov.CellPCA} initializes via marginal $\pm 2.5\hat{\sigma}_j$ clipping followed by ordinary SVD and fixed MAD-type residual scales \citep{miryusupov2026robustcov}.
+  \item \textbf{\texttt{MacroPCA} and two-step \texttt{DDC}$\to$\texttt{ROBPCA}} \citep{rousseeuw2018ddc,hubert2019macropca}: \texttt{DDC} standardizes columns robustly, removes univariate outliers $|z_{ij}| > \sqrt{\chi^2_{1,0.99}}$, predicts each cell from correlated neighbors ($|r_{jk}| \ge c_{\min}$), applies robust deshrinkage, flags large standardized residuals, and imputes flagged cells prior to robust PCA. In \texttt{RobPy 0.0.6}, we identified two numerical issues: (1) its default \texttt{CellwiseOneStepM} pairs Huber $\psi_b$ ($b=2.5$) with consistency constant $\delta = 0.845$, whereas $\mathbb{E}[\min(Z^2, 2.5^2)] = 0.9675$ for $Z \sim \mathcal{N}(0,1)$, causing scale inflation up to $1.91\times$ under 20\% shifts; (2) \texttt{DDC.\_get\_predicted\_values()} hardcodes $|r| \ge 0.5$ instead of \texttt{self.min\_correlation}.
+  \item \textbf{Principal Component Pursuit (\texttt{PCP})} \citep{candes2011pcp}: solves $\min_{L,S} \|L\|_* + \lambda \|S\|_1$ subject to $L + S = X_{\text{med}}$ with fixed $\lambda = 1/\sqrt{\max(n,p)}$, taking the top-$q$ right singular vectors of $L$. Because outliers are absorbed into $S$, error plateaus across shift size $\gamma$, but $L$ targets a low-rank+sparse model rather than the true covariance eigenvectors.
+\end{itemize}
+
+\subsection{Subspace Metric and Numerical Stability}
+To compare packages with differing sign, scale, and basis conventions, we measure the largest principal angle \citep{bjorck1973numerical} between estimated and reference subspaces:
+\begin{equation}
+  \theta_{\max}(V, U) = \arccos\!\bigl(\sigma_{\min}(Q_V^\top Q_U)\bigr) \in [0^\circ, 90^\circ].
+\end{equation}
+\textbf{Numerical stability fix:} Evaluating $\arccos(\sigma_{\min})$ directly suffers catastrophic cancellation when $\theta_{\max} \lesssim 10^{-8}\text{ rad}$ (producing $\sim 10^{-6}\text{ deg}$ noise on identical subspaces). Following an internal code audit, both \texttt{metrics.py} and \texttt{cellpca\_adapters.metrics} delegate to \texttt{scipy.linalg.subspace\_angles}, which switches to residual sines for small angles and explicitly checks positive rank. On a $10^{-10}\text{ rad}$ tilt, accuracy improves to $<10^{-14}\text{ deg}$. For binary cellwise outlier masks, we compute Precision, Recall, F1, and Jaccard overlap restricted to finite entries.
+
+\subsection{Package Architecture and Engineering Safeguards}
+The installable package \texttt{cellpca-adapters} (\texttt{pkg/}, PEP~621, \texttt{src}-layout) enforces a single contract:
+\begin{itemize}
+  \item \textbf{Unified interface (\texttt{base.py}):} \texttt{BasePCAAdapter.fit(X, q)} validates dimensions, finiteness, and \texttt{NaN} policy (\texttt{supports\_nan}), times execution, normalizes loadings to contiguous \texttt{float64} shape $(p, q)$, verifies optional $(n,p)$ boolean \texttt{cell\_flags}, and returns an immutable \texttt{FitResult}. Callable shorthand \texttt{adapter(X, q) -> ndarray} preserves backward compatibility.
+  \item \textbf{Six unified adapters (\texttt{adapters/}):} \texttt{PCAAdapter}, \texttt{ROBPCAAdapter}, \texttt{SphericalPCAAdapter} (upfront \texttt{NaN} guard preventing the $>60\text{ s}$ timeout observed on \texttt{TopGear}), \texttt{DDCRobPCAAdapter} (exposing \texttt{scale\_estimator="wrapping"} via \texttt{OneStepWrapping} as \texttt{get\_adapter("ddc\_wrap")} plus \texttt{patch\_min\_correlation=True}), \texttt{CellPCARobustcovAdapter} (exposing \texttt{cell\_outlier\_mask\_} and convergence metadata), and \texttt{PCPAdapter} (upfront \texttt{NaN} guard plus pinned SHA-256 verification before loading external \texttt{pcp.py}).
+  \item \textbf{Black-box R CLI bridge (\texttt{r\_bridge.py}) \& runner (\texttt{runner.py}):} \texttt{RReferenceAdapter} exchanges CSV files in an ASCII-safe temporary directory (avoiding Windows non-ASCII path issues), forwards \texttt{NaN} tokens, enforces timeouts, and parses loadings and flags back into \texttt{FitResult}. In \texttt{r\_bridge/compare\_py\_vs\_r.py}, cache keys hash \texttt{X}, \texttt{U}, adapter source bytes, \texttt{fit\_r.R}, and installed package versions via SHA-256 to prevent stale cross-environment joins.
+\end{itemize}
+
+\section{Validation}
+\label{sec:validation}
+
+\subsection{Automated Unit Tests and Independent Audit}
+The package test suite (\texttt{pkg/tests/}, 5 test modules) verifies input validation, principal-angle invariances (including $10^{-10}\text{ rad}$ small-angle precision and rank-zero guards), synthetic generator spectrum/determinism, all 6 Python adapters (including \texttt{NaN} guards, \texttt{OneStepWrapping} + patched \texttt{min\_correlation}, SHA-256 mismatch rejection), mocked R bridge roundtrips/timeouts/errors, and benchmark runner error recording. All \textbf{27/27 unit tests pass} with \textbf{97.31\% statement + branch coverage} (exceeding the 80\% requirement). In addition, a live external-directory test verified all 8 Python adapter configurations and live \texttt{Rscript.exe} execution of \texttt{RReferenceAdapter} on $p=20, \gamma=6$ (\texttt{MacroPCA}: $5.67^\circ$, F1~$0.954$; \texttt{cellPCA}: $4.62^\circ$, F1~$0.994$). Three audit tests (\texttt{review/test\_audit.py}) further verify that all 104 summary groups across 2,600 pairwise archived rows match raw CSVs to $10^{-10}$, validate SHA-256 digests on a frozen control matrix (\texttt{control\_p20\_g6\_s1000.npz}), and confirm cache invalidation on perturbed inputs.
+
+\subsection{Synthetic Benchmark Against R References and Root-Cause Diagnostics}
+\label{sec:synth}
+
+Following \citet{centofanti2024cellpca}, we generate $n=100$ Gaussian samples with $p \in \{20, 200\}$, random orthonormal $O$, eigenvalues $(9.57, 6.70, 0.11, 0.10, \dots)$ for $p=20$ and $(104.88, 73.42, 0.11, 0.10, \dots)$ for $p=200$, and true subspace $U = O_{:,1:2}$. Each cell is independently shifted by $+\gamma \sigma_j$ with probability $20\%$ for $\gamma \in \{0,2,4,6\}$ across 25 seeds (\texttt{1000..1024}).
+
+\textbf{R reference verification \& scaling check (D1).} Before running synthetic grids, we reproduced the \texttt{cellWise} \texttt{TopGear} vignette exactly ($296\times 11$, $\text{cutoffOD}=1.737869$, $\text{cutoffSD}=3.034854$, 126 flagged cells). On synthetic data, we verified \texttt{MacroPCA(scale=FALSE)} vs.\ default \texttt{scale=TRUE} over 25 seeds (\texttt{macropca\_scale\_check.csv}): because $U$ refers to the unscaled covariance $\Sigma$, \texttt{scale=TRUE} yields $23.85^\circ$ ($p=20$) and $22.72^\circ$ ($p=200$) error even on clean data ($\gamma=0$), versus $3.96^\circ$ and $3.62^\circ$ for \texttt{scale=FALSE}. Both R references confirm the paper's qualitative claim at $\gamma=6$: R \texttt{cellPCA} achieves $4.05^\circ$ ($p=20$, $10.8\times$ below PCA) and $3.79^\circ$ ($p=200$, $6.7\times$ below PCA).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{../results/fig_py_vs_r.png}
+  \caption{Direct pairwise largest principal angle $\theta_{\max}(\hat{V}_{\text{Py}}, \hat{V}_{\text{R cellPCA}})$ across 25 seeds (median and IQR) for $p=20$ (left) and $p=200$ (right). Dotted lines mark practical $5^\circ$ and $10^\circ$ thresholds.}
+  \label{fig:py_vs_r}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Pairwise synthetic validation against R \texttt{cellPCA} (median over 25 seeds; full $\gamma \in \{0,2,4,6\}$ in \texttt{results/py\_vs\_r\_summary.csv}). $p=20, \gamma=6$ shows severe divergence of default \texttt{robustcov} and \texttt{RobPy DDC}; $p=200, \gamma=6$ shows close agreement of \texttt{robustcov} ($3.45^\circ$, 100\% $\le 10^\circ$).}
+\label{tab:synth}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{$p = 20$ ($n=100$, 20\% shifted)} & \multicolumn{4}{c}{$p = 200$ ($n=100$, 20\% shifted)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+$\gamma$ & Method & vs.\ $U$ ($^\circ$) & vs.\ R ($^\circ$) & $\le 10^\circ$ & Time (s) & vs.\ $U$ ($^\circ$) & vs.\ R ($^\circ$) & $\le 10^\circ$ & Time (s) \\
+\midrule
+0 & R \texttt{cellPCA} (ref.) & 3.57 & --- & --- & 0.95 & 3.30 & --- & --- & 4.87 \\
+0 & R \texttt{MacroPCA} (inter-ref.) & 3.96 & 1.80 & 100\% & 0.04 & 3.62 & 1.76 & 100\% & 0.42 \\
+0 & \texttt{CellPCA (robustcov 0.2.1)} & 3.69 & 0.68 & 100\% & 0.07 & 3.30 & 0.13 & 100\% & 0.04 \\
+0 & \texttt{DDC}$\to$\texttt{ROBPCA (RobPy def.)} & 3.87 & 1.29 & 100\% & 0.76 & 3.50 & 1.52 & 100\% & 61.01 \\
+\midrule
+4 & R \texttt{cellPCA} (ref.) & 16.54 & --- & --- & 1.63 & 7.02 & --- & --- & 5.50 \\
+4 & R \texttt{MacroPCA} (inter-ref.) & 21.44 & 16.34 & 8\% & 0.12 & 12.42 & 11.71 & 20\% & 0.37 \\
+4 & \texttt{CellPCA (robustcov 0.2.1)} & 31.37 & 29.70 & 8\% & 0.07 & 4.80 & 5.27 & 100\% & 0.08 \\
+4 & \texttt{DDC}$\to$\texttt{ROBPCA (RobPy def.)} & 34.12 & 31.82 & 0\% & 0.57 & 17.20 & 15.93 & 0\% & 37.42 \\
+4 & \texttt{PCP (dfm/pcp)} & 10.09 & 17.90 & 28\% & 0.03 & 6.90 & 6.56 & 100\% & 0.30 \\
+\midrule
+6 & R \texttt{cellPCA} (ref.) & \textbf{4.05} & --- & --- & 0.97 & \textbf{3.79} & --- & --- & 5.23 \\
+6 & R \texttt{MacroPCA} (inter-ref.) & 5.67 & \textbf{3.77} & 96\% & 0.05 & 5.50 & 3.97 & 96\% & 0.42 \\
+6 & \texttt{CellPCA (robustcov 0.2.1)} & \textbf{45.92} & \textbf{45.01} & 28\% & 0.05 & \textbf{5.04} & \textbf{3.45} & \textbf{100\%} & \textbf{0.08} \\
+6 & \texttt{DDC}$\to$\texttt{ROBPCA (RobPy def.)} & 41.17 & 41.91 & 16\% & 0.73 & 14.16 & 13.55 & 12\% & 40.55 \\
+6 & \texttt{PCP (dfm/pcp)} & 10.09 & 9.85 & 56\% & 0.05 & 6.90 & 6.00 & 100\% & 0.37 \\
+6 & \texttt{ROBPCA} / \texttt{Spherical} / \texttt{PCA} & 42.8--47.8 & 43.0--47.9 & 0\% & $\le$0.13 & 24.9--25.3 & 25.0--25.3 & 0\% & $\le$0.14 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Pairwise agreement and conformance criteria.} Figure~\ref{fig:py_vs_r} and Table~\ref{tab:synth} reveal two sharp patterns. Evaluating our pre-registered tolerance $\text{median}(\theta_{\text{Py,R}}) \le \max(1^\circ, Q_{0.95}(\theta_{\text{MacroPCA,cellPCA}}))$ across all 8 $(p,\gamma)$ settings (\texttt{conformance.csv}) passes 7/8 settings for \texttt{CellPCA (robustcov)}, 6/8 for \texttt{PCP}, 5/8 for \texttt{DDC}$\to$\texttt{ROBPCA}, 4/8 each for \texttt{PCA} and \texttt{ROBPCA}, and 2/8 for \texttt{Spherical PCA}. Notably, at $p=20, \gamma=4$ the inter-reference spread between \texttt{MacroPCA} and \texttt{cellPCA} reaches $Q_{0.95} = 40.24^\circ$, allowing even $29.70^\circ$ to pass; therefore, our applicability map enforces stricter practical cutoffs ($10^\circ$ PASS, $20^\circ$ WARN).
+
+\textbf{Root-cause diagnostic 1 (\texttt{robustcov 0.2.1} initialization sensitivity).} At $p=20, \gamma=6$, \texttt{robustcov} has median error $45.92^\circ$ with wide bimodality (IQR $7.34^\circ$--$52.52^\circ$). Disabling casewise downweighting (\texttt{case\_b=100, case\_c=200}) shifts angles by at most $0.0029^\circ$ at $p=20, \gamma=6$ ($0.012^\circ$ across the grid), ruling out row weights. In a paired Linux experiment across 25 fresh seeds (\texttt{initialization.csv}), feeding \texttt{DDC(OneStepWrapping)}-imputed data \emph{solely} into \texttt{CellPCA.\_initialize()} while running IRLS on the raw matrix $X$ reduced median initial error from $44.90^\circ$ to $5.16^\circ$ and final error vs.\ $U$ from \textbf{42.02$^\circ$ to 3.97$^\circ$}, improving \textbf{24/25} pairs and increasing convergence from 20/25 to 25/25. Because the start also alters fixed residual scales, this proves initialization sensitivity (rather than strictly proving local optimality under identical scales). On an exploratory extended Python grid (\texttt{reduced\_grid.csv}, 5 seeds at $\gamma=6$ with eigenvalues $0.5p, 0.35p$), default \texttt{CellPCA} recovers $4.28^\circ$ ($p=50$), $5.12^\circ$ ($p=500$), and $4.25^\circ$ ($p=1000$) vs.\ $36.1^\circ$--$22.8^\circ$ for PCA.
+
+\textbf{Root-cause diagnostic 2 (\texttt{RobPy 0.0.6} \texttt{DDC} defects).} On 10 identical $p=20$ datasets (\texttt{ddc\_diagnostic.csv}), R \texttt{cellWise::DDC}$\to$\texttt{ROBPCA} achieves $4.74^\circ$ at $\gamma=6$ (scale ratio $\hat{\sigma}/\sigma = 1.415$, recall $0.997$), whereas default \texttt{RobPy DDC} yields $25.16^\circ$ (scale ratio \textbf{1.914}, recall $0.881$, Jaccard vs.\ R $0.861$). Replacing only \texttt{scale\_estimator=OneStepWrapping()} restores scale ratio to $1.444$, recall to $0.993$, Jaccard vs.\ R to \textbf{0.972}, and error to \textbf{4.51$^\circ$} ($2.41^\circ$ vs.\ R \texttt{DDC}). Passing \texttt{min\_correlation=0.3} to unpatched \texttt{RobPy DDC} gives bit-identical output ($31.35^\circ$ at $\gamma=4$, $25.16^\circ$ at $\gamma=6$), confirming the hardcoded $0.5$ bug; patching it with \texttt{OneStepWrapping} further cuts $\gamma=4$ error from $31.35^\circ$ to $18.42^\circ$.
+
+\subsection{Real-World Worked Examples and Scalability (\texttt{TopGear}, \texttt{Glass}, \texttt{Golub})}
+\label{sec:real}
+
+We exported bit-identical matrices for Python and R across six real-data variants (\texttt{r\_bridge/export\_real\_data.py}): (1) \textbf{\texttt{TopGear}} (\texttt{robustHD}, log-transformed and \texttt{estLocScale}-standardized per the \texttt{cellWise} vignette: $296 \times 11$ with 95 real \texttt{NaN}s, and complete-case $245 \times 11$, $q=2$); (2) \textbf{\texttt{Glass}} EPXMA spectra (\texttt{cellWise::data\_glass}: raw $180 \times 750$ containing 13 zero-scale edge channels, and \texttt{checkDataSet}-cleaned $180 \times 737$, $q=4$); and (3) \textbf{\texttt{Golub}} leukemia microarrays \citep{golub1999molecular} (OpenML 45090, 47 ALL / 25 AML, 0 \texttt{NaN}s, 0 zero-MAD columns: top-500 MAD genes $72 \times 500$ and full $72 \times 7129$, $q=2$). Each Python method ran in an isolated subprocess with a $60\text{ s}$ fit timeout (timing pure \texttt{fit()}, excluding imports).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{../results/fig_real_datasets.png}
+  \caption{Real-dataset validation. \textbf{Left:} largest principal angle vs.\ R \texttt{cellPCA} across \texttt{TopGear}, \texttt{Glass}, \texttt{Golub-500}, and \texttt{Golub-Full} (\texttt{T} = timeout $>60\text{ s}$). \textbf{Right:} log-scale pure \texttt{fit()} runtime from $p=11$ to $p=7129$.}
+  \label{fig:real}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Real-dataset validation (\texttt{results/real\_datasets\_summary.csv}). Angles are vs.\ R \texttt{cellPCA} (or R \texttt{MacroPCA} on \texttt{TopGear NA} where R \texttt{cellPCA} refuses a row with 6/11 \texttt{NaN}s). Times are pure \texttt{fit()} wall-clock seconds.}
+\label{tab:real}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & \shortstack{TopGear\\($245\times 11$)} & \shortstack{TopGear NA\\($296\times 11$)} & \shortstack{Glass raw\\($180\times 750$)} & \shortstack{Glass clean\\($180\times 737$)} & \shortstack{Golub-500\\($72\times 500$)} & \shortstack{Golub-Full\\($72\times 7129$)} \\
+\midrule
+R \texttt{cellPCA} (ref.) & $0.00^\circ$ (1.14s) & Refused & Refused & $0.00^\circ$ (18.4s) & $0.00^\circ$ (10.0s) & $0.00^\circ$ (157.9s) \\
+R \texttt{MacroPCA} (ref.) & $4.67^\circ$ (0.15s) & $0.00^\circ$ (0.13s) & OK (0.98s) & $14.28^\circ$ (0.95s) & $27.37^\circ$ (0.29s) & $25.93^\circ$ (9.18s) \\
+\texttt{CellPCA (robustcov)} & \textbf{3.05$^\circ$} (0.08s) & \textbf{7.35$^\circ$} (0.05s) & OK (0.55s) & \textbf{5.24$^\circ$} (0.54s) & \textbf{10.99$^\circ$} (0.12s) & \textbf{10.75$^\circ$} (3.02s) \\
+\texttt{DDC(wrap)}$\to$\texttt{ROBPCA} & $4.64^\circ$ (0.25s) & \textbf{6.85$^\circ$} (0.24s) & \texttt{ValueError} & Timeout & Timeout & Timeout \\
+\texttt{DDC(def)}$\to$\texttt{ROBPCA} & $4.16^\circ$ (0.23s) & $6.87^\circ$ (0.25s) & \texttt{ValueError} & Timeout & Timeout & Timeout \\
+\texttt{PCP (dfm/pcp)} & $18.95^\circ$ (0.03s) & \textbf{80.07$^\circ$} (silent) & $22.07^\circ$$^*$ (7.65s) & $15.84^\circ$$^*$ (7.63s) & $72.74^\circ$ (1.05s) & $79.24^\circ$ (13.3s) \\
+\texttt{ROBPCA (RobPy)} & $4.10^\circ$ (0.09s) & \texttt{ValueError} & OK (0.11s) & $5.60^\circ$ (0.10s) & $27.01^\circ$ (0.07s) & $80.47^\circ$ (0.10s) \\
+\texttt{Spherical PCA} & $9.65^\circ$ (0.00s) & \textbf{Timeout $>$60s} & OK (0.12s) & $11.50^\circ$ (0.11s) & $81.00^\circ$ (0.04s) & $88.51^\circ$ (22.2s) \\
+\texttt{PCA (sklearn)} & $81.02^\circ$ (0.00s) & \texttt{ValueError} & OK (0.00s) & $6.78^\circ$ (0.00s) & $77.89^\circ$ (0.01s) & $76.45^\circ$ (0.01s) \\
+\bottomrule
+\end{tabular}}
+\vspace{1pt}
+{\footnotesize $^*$\texttt{PCP} logged \texttt{convergence not reached} within \texttt{maxiter=300} on \texttt{Glass}.}
+\end{table}
+
+Figure~\ref{fig:real} and Table~\ref{tab:real} highlight four practical findings:
+\begin{enumerate}
+  \item \textbf{Worked \texttt{TopGear} example:} Classical PCA diverges by $81.02^\circ$ on complete \texttt{TopGear}. All four cellwise methods that handle \texttt{NaN}s natively (\texttt{R MacroPCA}, \texttt{robustcov}, \texttt{DDC(def)}, \texttt{DDC(wrap)}) unanimously flag the canonical anomalies documented in \citet{hubert2019macropca} (\texttt{topgear\_flagged\_comparison.csv}): \texttt{BMW i3} ($\text{MPG}=+24.88\sigma$), \texttt{Chevrolet Volt} / \texttt{Vauxhall Ampera} ($\text{MPG}=+11.12\sigma$), \texttt{Bugatti Veyron} ($\text{Price}=+6.24\sigma$), \texttt{Pagani Huayra} ($\text{Price}=+6.00\sigma$), \texttt{Renault Twizy} (5 features), \texttt{Aston Martin Cygnet} (\texttt{Length}/\texttt{Price}), and \texttt{Ssangyong Rodius} (\texttt{Acceleration} data-entry zero). On complete \texttt{TopGear}, \texttt{CellPCA (robustcov)} reaches $3.05^\circ$ and flag F1 $0.822$ vs.\ R \texttt{cellPCA}.
+  \item \textbf{Missing-value edge cases:} On \texttt{TopGear NA}, \texttt{Spherical PCA (RobPy)} exceeds the $60\text{ s}$ timeout (vs.\ $0.00\text{ s}$ on complete data), \texttt{PCP} fails silently ($80.07^\circ$), and R \texttt{cellPCA} refuses the matrix because \texttt{Ford Mondeo} has 6/11 \texttt{NaN}s ($>50\%$). \texttt{CellPCA (robustcov)} ($7.35^\circ$, F1 $0.656$, $0.05\text{ s}$) and \texttt{DDC(wrap)}$\to$\texttt{ROBPCA} ($6.85^\circ$, F1 $0.609$, $0.24\text{ s}$) succeed cleanly.
+  \item \textbf{Zero-variance channels (\texttt{Glass} raw):} \texttt{RobPy DDC} raises \texttt{ValueError} on columns with $\le 3$ unique values and R \texttt{cellPCA} refuses unfiltered input; on cleaned \texttt{Glass} ($180\times 737$), \texttt{CellPCA (robustcov)} agrees with R \texttt{cellPCA} to $5.24^\circ$ (flag F1 $0.675$) in $0.54\text{ s}$ vs.\ $18.40\text{ s}$ ($34\times$ faster).
+  \item \textbf{High-dimensional scaling (\texttt{Golub}, $p=7129$):} \texttt{RobPy DDC} times out ($>60\text{ s}$) already at $p=500$. \texttt{PCA}, \texttt{PCP}, \texttt{ROBPCA}, and \texttt{Spherical PCA} all diverge by $76.5^\circ$--$88.5^\circ$ on full \texttt{Golub}. \texttt{CellPCA (robustcov)} is the only Python method that scales cleanly ($3.02\text{ s}$ vs.\ $157.89\text{ s}$ for R \texttt{cellPCA}, $52\times$ faster), achieving $10.75^\circ$ (WARN tier; closer than the $25.93^\circ$ inter-reference gap between R \texttt{MacroPCA} and R \texttt{cellPCA}) and flag F1 $0.899$ across 23,799 flagged cells.
+\end{enumerate}
+
+\section{Limitations, Applicability Guide, and When Not to Use}
+\label{sec:limitations}
+
+The full 14-regime Applicability \& Failure Map (Figure~\ref{fig:map}) and 9-entry Failure Catalog (\texttt{F1}--\texttt{F9}, Table~\ref{tab:failures}) appear in Appendix~\ref{app:map}. In practice, users should follow four rules:
+\begin{itemize}
+  \item \textbf{High-$p$ ($p \ge 200$, \texttt{Glass}, \texttt{Golub}):} Use \texttt{CellPCA (robustcov 0.2.1)} (fast, handles \texttt{NaN}s, $3.45^\circ$ at $p=200$ and $5.24^\circ$ on \texttt{Glass}; inspect \texttt{Golub}-like $p \gg n$ fits since $10.75^\circ$ sits in our WARN band) or R \texttt{MacroPCA(fastDDC=TRUE)}. Do \emph{not} use \texttt{RobPy DDC} ($O(p^2)$ timeout for $p \ge 500$) or rowwise baselines.
+  \item \textbf{Low-$p$ ($p \lesssim 50$) with dense cellwise shifts:} Use \texttt{get\_adapter("ddc\_wrap")} (\texttt{OneStepWrapping}) or R \texttt{cellPCA}/\texttt{MacroPCA}. Do \emph{not} use default \texttt{RobPy DDC} (scale inflation) or unverified default \texttt{robustcov.CellPCA} (initialization-sensitive at $p=20, \gamma=6$).
+  \item \textbf{Missing values or raw zero-variance columns:} Always pre-filter constant columns before \texttt{DDC}/R \texttt{cellPCA}, and use \texttt{cellpca-adapters} so \texttt{Spherical PCA} and \texttt{PCP} reject \texttt{NaN}s upfront.
+  \item \textbf{Study limitations:} (i) Our primary synthetic benchmark uses one-sided uniform 20\% shifts ($+\gamma\sigma_j$); two-sided, clustered, and mixed row+cell contamination plus automatic rank-$q$ selection remain future work. (ii) Cross-platform LAPACK differences in \texttt{multivariate\_normal} produce slightly different samples from identical seeds between Windows and Linux (3/25 archival angle checks differed in the Linux audit \texttt{review/RECHECK.md}; fresh R runs on Linux could not be repeated without CRAN packages installed there). (iii) Maintainer bug reports for \texttt{RobPy} (3 defects) and \texttt{robustcov} (1 initialization issue) are drafted in \texttt{results/APPLICABILITY\_REPORT.md} and ready for upstream submission.
+\end{itemize}
+
+\section{Team Contributions}
+\label{sec:contributions}
+
+\textbf{Lev Lesnoi} designed and implemented the synthetic simulation harness, the black-box R CLI bridge (\texttt{r\_bridge/}), pairwise Python vs.\ R validation, root-cause diagnostics for \texttt{RobPy DDC} and \texttt{robustcov 0.2.1}, the real-dataset benchmark (\texttt{TopGear}, \texttt{Glass}, \texttt{Golub}), the installable \texttt{cellpca-adapters} package and its initial unit test suite, and the applicability map generator. \textbf{Dinara Bairamgazieva} led proposal and methodology alignment with the \texttt{cellPCA}/\texttt{MacroPCA} literature, verified the \texttt{TopGear} vignette and OpenML \texttt{Golub} specifications, reviewed methodological assumptions (D1--D8) and slide claims, and contributed to report/presentation synthesis. \textbf{Semen Vashurin} conducted the independent Linux audit (\texttt{review/RECHECK.md}), upgraded principal-angle computation to \texttt{scipy.linalg.subspace\_angles} with small-angle tests, implemented content-hashed cache keys and lazy \texttt{PCP} loading, built and ran the formal conformance (\texttt{conformance.py}), paired initialization (\texttt{replay.py}), and extended-grid (\texttt{reduced\_grid.py}) experiments, added audit tests (\texttt{test\_audit.py}), and tightened scientific claims across the reports and applicability map.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Applicability Heatmap and Complete Failure Catalog}
+\label{app:map}
+
+Figure~\ref{fig:map} summarizes method applicability across all 8 synthetic settings ($p \in \{20, 200\}$, $\gamma \in \{0,2,4,6\}$) and 6 real-dataset variants (\texttt{TopGear}, \texttt{Glass}, \texttt{Golub}). Table~\ref{tab:failures} catalogs all nine verified failure modes (\texttt{F1}--\texttt{F9}) extracted directly from \texttt{results/failure\_catalog.csv}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../results/fig_applicability_map.png}
+  \caption{Full 14-regime Applicability \& Failure Map (\texttt{results/fig\_applicability\_map.png}). Practical tiers are computed against R \texttt{cellPCA} (and R \texttt{MacroPCA} on \texttt{TopGear NA} and \texttt{Glass Raw}): PASS ($\le 10^\circ$), WARN ($10^\circ$--$20^\circ$ or non-convergent \texttt{PCP}*), FAIL ($>20^\circ$ or silent \texttt{NaN} corruption), ERROR/REFUSED, and TIMEOUT ($>60\text{ s}$).}
+  \label{fig:map}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Complete Failure Catalog (\texttt{F1}--\texttt{F9}) from \texttt{results/failure\_catalog.csv}.}
+\label{tab:failures}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+ID & Method & Regime & Measured Evidence & Cause \& Mitigation \\
+\midrule
+\textbf{F1} & \texttt{CellPCA} (\texttt{robustcov 0.2.1}) & $p=20, \gamma=4..6$ (20\% shifts) & Median vs.\ R $45.01^\circ$ (IQR $5.56^\circ$--$52.70^\circ$, 20\% $\le 5^\circ$); $p=200$: $3.45^\circ$ (100\% $\le 10^\circ$) & Initialization sensitivity (\texttt{initialization.csv}: \texttt{DDC} start cuts $42.02^\circ\to 3.97^\circ$ in 24/25 pairs). \\
+\textbf{F2} & \texttt{DDC}$\to$\texttt{ROBPCA} (\texttt{RobPy} def.) & Synthetic cellwise $\gamma=4..6$ & $p=20, \gamma=6$: scale $1.91\times$, recall $0.881$, $25.16^\circ$; with \texttt{OneStepWrapping}: $1.44\times$, $0.993$, $4.51^\circ$ & \texttt{CellwiseOneStepM} uses Huber($2.5$) with $\delta=0.845 \ne 0.9675$. Use \texttt{get\_adapter("ddc\_wrap")}. \\
+\textbf{F3} & \texttt{RobPy DDC} (0.0.6) & Any \texttt{min\_corr} $< 0.5$ & Unpatched $0.3$ is bit-identical to $0.5$ ($31.35^\circ$ at $\gamma=4$); patched + wrap drops to $18.42^\circ$ & Hardcoded \texttt{>= 0.5} in \texttt{\_get\_predicted\_values()}. Use \texttt{patch\_min\_correlation=True}. \\
+\textbf{F4} & \texttt{RobPy DDC} (all variants) & High-$p$ ($p \ge 500$) & Timeout ($>60\text{ s}$) on \texttt{Golub-500}, \texttt{Glass} ($p=737$), \texttt{Golub} ($p=7129$); $p=200 \approx 40\text{ s}$ & Pure-Python $O(p^2)$ pair loop; no \texttt{fastDDC}. Use \texttt{robustcov} or R \texttt{MacroPCA} for $p \ge 500$. \\
+\textbf{F5} & \texttt{RobPy DDC} (all variants) & \texttt{Glass Raw} ($180\times 750$) & \texttt{ValueError}: columns with $\le 3$ unique values not supported & 13 zero-scale edge channels fail \texttt{\_check\_data\_conditions()}. Pre-filter constant columns. \\
+\textbf{F6} & \texttt{Spherical PCA} (\texttt{RobPy}) & \texttt{TopGear NA} (95 \texttt{NaN}s) & Timeout ($>60\text{ s}$) vs.\ $0.00\text{ s}$ on complete \texttt{TopGear} & \texttt{NaN} sensitivity in \texttt{PCALocantore}. Guarded upfront (\texttt{ValueError}) in \texttt{cellpca-adapters}. \\
+\textbf{F7} & \texttt{PCP} (\texttt{dfm/pcp}) & \texttt{NaN}s, \texttt{Glass}, covariance PCA & Silent $80.07^\circ$ on \texttt{TopGear NA}; non-convergent on \texttt{Glass}; plateaus at $6.9^\circ$ ($p=200$) & \texttt{np.median} propagates \texttt{NaN}; $L+S$ estimand differs. Guarded against \texttt{NaN} in \texttt{PCPAdapter}. \\
+\textbf{F8} & \texttt{ROBPCA}, \texttt{Spherical}, \texttt{PCA} & Dense cellwise ($\gamma=6$), \texttt{Golub} & \texttt{ROBPCA}: $25.28^\circ$ ($p=200, \gamma=6$), $80.47^\circ$ (\texttt{Golub-Full}) vs.\ R \texttt{cellPCA} & Expected breakdown when $(1-\varepsilon)^p \to 0$ clean rows. Use cellwise-robust estimators. \\
+\textbf{F9} & R \texttt{cellPCA} (authors' code) & Unfiltered \texttt{TopGear NA}, \texttt{Glass Raw} & Explicit \texttt{checkDataSet()} refusal (6/11 NAs in \texttt{Ford Mondeo}; 13 0-var cols) & Strict input guard by design; filter via \texttt{cellWise::checkDataSet(X)\$remX} first. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
