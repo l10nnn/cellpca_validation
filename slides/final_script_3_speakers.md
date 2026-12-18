@@ -7,7 +7,7 @@
   2. **Lev Lesnoi** — Slides 4–7 (~4 min 20 sec): Architecture & Math, Synthetic Benchmark, Real Datasets, **2-Minute Live Demo**
   3. **Semen Vashurin** — Slides 8–10 (~2 min 40 sec): Root-Cause Diagnostics, 14-Regime Applicability Map, Limitations & Takeaways
 
-> **Правило профессора:** Каждый участник должен быть готов ответить на технические вопросы по **любой** части проекта, а не только по своим слайдам. Прочитайте раздел **Q&A Prep** внизу целиком всей командой перед защитой!
+> **Professor's rule:** Every team member must be ready to answer technical questions on **any** part of the project, not just their own slides. The whole team should review the **Q&A Prep** section below before the defense.
 
 ---
 
@@ -63,17 +63,17 @@
 
 ### Slide 7 — 2-Minute Live Demo (4:35 – 6:35)
 
-#### Pre-Flight Checklist (сделать ЗА 5 МИНУТ до начала выступления!)
-1. Открыть терминал (PowerShell или VS Code Terminal) с увеличенным шрифтом (`16–18 pt`), чтобы аудитория и профессор чётко видели вывод.
-2. Перейти в папку `cellpca_validation` и активировать виртуальное окружение:
+#### Pre-Flight Checklist (Complete 5 Minutes Before Presenting)
+1. Open a terminal (PowerShell or VS Code Terminal) with enlarged font (`16–18 pt`) so the audience can read the output clearly.
+2. Navigate to `cellpca_validation` and activate the virtual environment:
    ```powershell
-   cd "c:\Users\levle\OneDrive\Рабочий стол\HDDA_Project\cellpca_validation"
+   cd path\to\cellpca_validation
    ..\.venv\Scripts\Activate.ps1
    ```
-3. Проверить один раз заранее, что обе команды проходят без задержек и очистить экран (`cls`), оставив команды в истории стрелкой `↑`:
-   - Command 1: `python examples/worked_example_topgear.py` (~3 сек)
-   - Command 2: `pytest pkg/tests --cov=cellpca_adapters --cov-config=pkg/pyproject.toml` (~9 сек)
-4. **План Б на случай сбоя проектора/терминала:** Все точные числа уже вынесены на 4 карточки Слайда 7 — можно прокомментировать их прямо со слайда без потери темпа.
+3. Test-run both commands once beforehand, then clear the screen (`cls`) so both commands are ready via the up-arrow (`↑`) history:
+   - Command 1: `python examples/worked_example_topgear.py` (~3–5 s)
+   - Command 2: `pytest pkg/tests --cov=cellpca_adapters --cov-config=pkg/pyproject.toml` (~9 s)
+4. **Fallback Plan (if projector or terminal stalls):** All verified live-demo numbers are already printed on the 4 cards of Slide 7, so you can narrate directly from the slide without losing pace.
 
 #### Live Demo Script (~2:00 total)
 > **(4:35 — Switch window to Terminal)**

@@ -1,8 +1,8 @@
-# Повторная проверка от 14 декабря 2026 года
+# Independent Verification Run (December 14, 2026)
 
-Среда Linux, Python 3.12, NumPy 2.5.4, scikit-learn 1.6.1, robustcov 0.2.1, RobPy 0.0.6, pytest 8.4.2, coverage 7.4.4. Для проверки PCP использован файл с SHA-256 из VERSIONS.md. Он хранится локально в vendor и не распространяется. Исходные архивные данные сохранены. Повторный запуск команд ниже обновляет только производные файлы и результаты новых опытов.
+Environment: Linux, Python 3.12, NumPy 2.5.4, scikit-learn 1.6.1, robustcov 0.2.1, RobPy 0.0.6, pytest 8.4.2, coverage 7.4.4. For `PCP` verification, a local file matching the SHA-256 checksum recorded in `VERSIONS.md` was placed in `vendor/` and is not redistributed. Original archival data remain intact; re-running the commands below updates only derived artifacts and results of the new experiments.
 
-Из корня после установки зависимостей проекта и пакета с дополнениями all,dev
+From the repository root, after installing project dependencies and the package with `[all,dev]` extras:
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -17,16 +17,16 @@ python3 slides/check_numbers.py
 python3 review/sanity_checks.py
 ```
 
-- conformance.csv проверяет 104 группы из 2 600 строк. 48 решений относятся только к архивной синтетике. R–R трактуется как межметодный разброс двух эталонов.
-- replay.csv содержит 200 свежих пар PCA и CellPCA. Хеши рассчитаны по байтам массивов в порядке C. control_p20_g6_s1000.npz сохраняет матрицу и результаты контрольного примера. Тест повторяет вычисления на фиксированном X. initialization.csv хранит 25 пар при p=20, γ=6. Метод wrap_start передаёт в штатную инициализацию данные после импутации DDC с OneStepWrapping. Итерации выполняются на исходной матрице. Использован внутренний метод robustcov 0.2.1.
-- reduced_grid.csv содержит 70 оценок на 30 новых выборках при n=100, q=2, p=50, 500, 1000, γ=0 и 6. Первые два собственных значения 0,5p и 0,35p выбраны в генераторе пакета. Для каждого режима взяты сиды 1000–1004. DDC(wrap) проверен только при p=50.
-- 27 тестов пакета прошли. Покрытие 97,31% с учётом ветвей. Прошли также три теста аудита и проверка чисел слайдов.
-- В sanity_checks.py 22 из 25 проверок прошли. Сравнение входа R пропущено из-за отсутствия файла обмена. При допуске 0,000001° получены следующие отличия.
+- `conformance.csv` evaluates 104 groups across 2,600 rows. The 48 conformance decisions apply solely to the archival synthetic benchmark; `R–R` spread is interpreted as the inter-method discrepancy between the two R references.
+- `replay.csv` contains 200 fresh `PCA` and `CellPCA` pairs. Content hashes are computed over C-contiguous array bytes. `control_p20_g6_s1000.npz` stores the frozen input matrix and reference outputs for a control case; the audit test repeats calculations on this fixed `X`. `initialization.csv` records 25 paired seeds at `p = 20, γ = 6`: the `wrap_start` variant passes `DDC(OneStepWrapping)`-imputed data only into the internal initialization routine of `robustcov 0.2.1`, while IRLS iterations run on the original raw matrix `X`.
+- `reduced_grid.csv` contains 70 estimates across 30 fresh samples at `n = 100, q = 2, p ∈ {50, 500, 1000}, γ ∈ {0, 6}`. The leading two eigenvalues `0.5p` and `0.35p` are produced by the package generator, with seeds `1000–1004` per regime. `DDC(wrap)` is evaluated at `p = 50` only.
+- All 27 package unit tests pass, with **97.31%** statement + branch coverage. All 3 audit tests and the slide-number verification check also pass.
+- In `sanity_checks.py`, 22 of 25 checks pass. The R input exchange check is skipped because no temporary R exchange file is present. Under a `0.000001°` tolerance, the following 3 cross-platform differences were observed against archival Windows CSVs:
 
-| Метод | p | γ | Сид | Архив, ° | Linux, ° |
+| Method | p | γ | Seed | Archive (°) | Linux (°) |
 |---|---:|---:|---:|---:|---:|
-| PCA | 200 | 6 | 1011 | 25,5249 | 25,5904 |
-| PCP | 20 | 4 | 1003 | 10,5402 | 13,4083 |
-| ROBPCA | 20 | 2 | 1020 | 8,9174 | 8,1108 |
+| PCA | 200 | 6 | 1011 | 25.5249 | 25.5904 |
+| PCP | 20 | 4 | 1003 | 10.5402 | 13.4083 |
+| ROBPCA | 20 | 2 | 1020 | 8.9174 | 8.1108 |
 
-Архивные X отсутствуют. Причину расхождений нельзя установить по одним сидам. Сравнение текущих нагрузок с архивными нагрузками R по совпавшим сидам недопустимо. Ключи кэша compare_py_vs_r.py теперь учитывают X, U, код адаптеров, скрипт R и версии Python-библиотек. После смены версий R или пакетов R нужен отдельный чистый кэш. В системе нет cellWise, robustHD и авторского cellPCA_code.R. Сравнение с R и результаты на реальных данных здесь проверены по материалам проекта.
+Archival input matrices `X` are not stored on disk, so the exact source of these differences cannot be determined from seed numbers alone, and comparing freshly fitted Python loadings against archival R loadings by seed ID alone is invalid. Cache keys in `compare_py_vs_r.py` now incorporate hashes of `X`, `U`, adapter code, the R script, and Python library versions; switching R or R package versions requires a separate clean cache. On this Linux verification host, CRAN packages `cellWise`, `robustHD`, and the authors' `cellPCA_code.R` were not installed, so R reference comparisons and real-dataset numbers were verified against the persisted project artifacts.

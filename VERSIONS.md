@@ -1,4 +1,4 @@
-> Для актуального прогона см. [проверку от 14 декабря](review/RECHECK.md). Ниже сохранена история предыдущих версий.
+> For the latest verification run, see the [December 14 recheck](review/RECHECK.md). The history of earlier environment versions is preserved below.
 
 # Environment and provenance (run of 4 Nov 2026)
 

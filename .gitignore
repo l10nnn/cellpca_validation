@@ -29,3 +29,4 @@ pkg/src/*.egg-info/
 submission/
 *.zip
 slides/png_final/
+slides/png_styled/
